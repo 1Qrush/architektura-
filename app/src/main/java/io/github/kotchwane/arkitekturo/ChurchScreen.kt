@@ -43,9 +43,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** The generic church made for the app (church/index.html, built into assets/church by `make data`): his parts of
- *  the church on a drawing and a 3D model of our own, not his. The page opens his articles through [onArticle]. */
+ *  the church on a drawing and a 3D model of our own, not his. The page opens his articles through [onArticle], and
+ *  shows the first sentence of one ([introOf], from its title) under a name touched on the model. */
 @SuppressLint("SetJavaScriptEnabled")
-fun churchWebView(context: Context, onArticle: (String) -> Unit, onGone: () -> Unit): WebView = WebView(context).apply {
+fun churchWebView(context: Context, onArticle: (String) -> Unit, introOf: (String) -> String?, onGone: () -> Unit): WebView = WebView(context).apply {
     settings.javaScriptEnabled = true
     // If the page's process dies (out of memory, graphics driver), only the page goes: without this, Android
     // closes the whole app with it. The caller makes a new one the next time the tab is shown.
@@ -68,6 +69,8 @@ fun churchWebView(context: Context, onArticle: (String) -> Unit, onGone: () -> U
     addJavascriptInterface(object {
         @JavascriptInterface fun article(title: String) { main.post { onArticle(title) } }
         @JavascriptInterface fun selected(on: Boolean) { main.post { chosen.value = on } }
+        // called on the page's thread: a read of the dictionary, answered at once
+        @JavascriptInterface fun intro(title: String): String = introOf(title) ?: ""
     }, "Arkitekturo")
     // diag: frame rate, quality level and graphics chip under the model, while we tune it for phones
     loadUrl("file:///android_asset/church/index.html?app&theme=" + if (night) "dark" else "light")

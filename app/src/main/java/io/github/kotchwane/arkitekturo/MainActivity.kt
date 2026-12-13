@@ -83,7 +83,8 @@ private fun App() {
     // The generic church's page, made once and kept, so the 3D model is not rebuilt on coming back to it.
     var church by remember { mutableStateOf<android.webkit.WebView?>(null) }
     val churchView: () -> android.webkit.WebView = {
-        church ?: churchWebView(context, onArticle = { t -> byTitle.value[t]?.let { open(it) } }, onGone = { church = null }).also { church = it }
+        church ?: churchWebView(context, onArticle = { t -> byTitle.value[t]?.let { open(it) } },
+            introOf = { t -> byTitle.value[t]?.let { d.intro(it) } }, onGone = { church = null }).also { church = it }
     }
     // Made in the background once the home screen is up, so that the 3D tab opens at once: starting a web view,
     // reading three.js and building the model take several seconds on a phone. It is given the screen's size so
