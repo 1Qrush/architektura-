@@ -229,6 +229,10 @@ fun IndexScreen(
                 }
             }
         }
+        // Searching, room under the results: the list can always keep the field at the top. Without it, while the
+        // first results were on their way (none to show) or when there were few, the list fell back to its top, the
+        // title showing, then down again to the results: at each letter, it seemed to scroll up again and again.
+        if (searching) item(key = "room") { Spacer(Modifier.fillParentMaxHeight()) }
     }
     }
 }
