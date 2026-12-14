@@ -3,7 +3,8 @@
   python3 -I pipeline/eo_batch.py cut LETTERS DIR [WORDS]
       every article whose title starts with one of LETTERS, cut into parts of about WORDS French words (6000):
       DIR/fr-N.jsonl, lines {"k": "<article id>:p12" or "<id>:n3", "fr": [sentences]}, each note right after the
-      paragraph that first calls it; DIR/parts.tsv says which articles each part holds.
+      paragraph that first calls it; DIR/parts.tsv says which articles each part holds. Articles already translated
+      (pipeline/eo/<title>.jsonl exists) are left out.
   python3 -I pipeline/eo_batch.py gather DIR PREFIX
       DIR/PREFIX-N.jsonl (the translated parts) back into one file per article, pipeline/eo/<title>.jsonl, then
       built into app/src/main/assets/eo/articles/<id>.json.
@@ -50,7 +51,8 @@ def cut(letters, d, size="6000"):
     size = int(size)
     os.makedirs(d, exist_ok=True)
     db = sqlite3.connect(E.DB)
-    rows = [r for r in db.execute("SELECT id, title, blocks, notes FROM articles ORDER BY sort_key") if initial(r[1]) in letters.upper()]
+    rows = [r for r in db.execute("SELECT id, title, blocks, notes FROM articles ORDER BY sort_key")
+            if initial(r[1]) in letters.upper() and not os.path.exists(f"{ROOT}/pipeline/eo/{r[1]}.jsonl")]
     parts, cur, w = [], [], 0
     for aid, title, blocks, notes in rows:
         us = units(aid, json.loads(blocks), json.loads(notes or "[]"))
