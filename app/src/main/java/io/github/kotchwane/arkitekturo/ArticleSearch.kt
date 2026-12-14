@@ -158,13 +158,13 @@ fun SearchBar(
         Modifier.fillMaxWidth().background(colors.surfaceVariant).statusBarsPadding().heightIn(min = 64.dp).padding(start = 4.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Fermer la recherche") }
+        IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Fermer la recherche")) }
         Box(
             Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(21.dp)).background(colors.background)
                 .padding(horizontal = 14.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
-            if (query.isEmpty()) Text("Chercher dans l’article", style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+            if (query.isEmpty()) Text(tr("Chercher dans l’article"), style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
             BasicTextField(
                 query, onQuery, singleLine = true, modifier = Modifier.fillMaxWidth().focusRequester(focus),
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onBackground),
@@ -180,8 +180,8 @@ fun SearchBar(
                 modifier = Modifier.clip(RoundedCornerShape(16.dp)).then(if (count > 0) Modifier.background(colors.secondaryContainer).clickable(onClick = onList) else Modifier)
                     .padding(horizontal = 10.dp, vertical = 7.dp),
             )
-            IconButton(onClick = onPrevious, enabled = count > 0) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Précédent") }
-            IconButton(onClick = onNext, enabled = count > 0) { Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Suivant") }
+            IconButton(onClick = onPrevious, enabled = count > 0) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = tr("Précédent")) }
+            IconButton(onClick = onNext, enabled = count > 0) { Icon(Icons.Filled.KeyboardArrowDown, contentDescription = tr("Suivant")) }
         }
     }
 }
@@ -213,14 +213,14 @@ fun FoundSheet(article: Article, index: ArticleIndex, found: List<Found>, curren
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = colors.background) {
         Text(
-            if (found.size == 1) "1 passage" else "${found.size} passages", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant,
+            count(found.size, "1 passage", "%d passages"), style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
         )
         LazyColumn(Modifier.fillMaxWidth().navigationBarsPadding(), state = androidx.compose.foundation.lazy.rememberLazyListState((current - 1).coerceAtLeast(0))) {
             itemsIndexed(found) { i, f ->
                 Column(Modifier.fillMaxWidth().clickable { onPick(i) }.background(if (i == current) colors.secondaryContainer.copy(alpha = 0.5f) else Color.Transparent).padding(horizontal = 24.dp, vertical = 10.dp)) {
                     Text(
-                        if (f.part == 1) "Note ${f.index + 1}" else near.getOrNull(f.index)?.let { "Près de la fig. $it" } ?: "Début de l’article",
+                        if (f.part == 1) tr("Note %d", f.index + 1) else near.getOrNull(f.index)?.let { tr("Près de la fig. %s", it) } ?: tr("Début de l’article"),
                         style = MaterialTheme.typography.labelMedium, color = colors.primary,
                     )
                     Text(index.around(f), style = TextStyle(fontFamily = Garamond, fontSize = 18.sp, lineHeight = 25.sp, color = colors.onBackground))

@@ -1,5 +1,7 @@
 package io.github.kotchwane.arkitekturo
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.BorderStroke
@@ -104,6 +106,12 @@ fun ArticleScreen(
     onPlace: (Int) -> Unit,
 ) {
     var note by remember(article.id) { mutableStateOf(if (focus?.part == 1) focus.index + 1 else null) }
+    // In Esperanto, for reviewing the translation: a long press on a sentence shows his French
+    var french by remember(article) { mutableStateOf<String?>(null) }
+    fun longPress(layout: () -> TextLayoutResult?, find: (Int) -> String?): Modifier = if (article.original == null) Modifier
+        else Modifier.pointerInput(layout) {
+            detectTapGestures(onLongPress = { p -> layout()?.let { find(it.getOffsetForPosition(p)) }?.let { french = it } })
+        }
     // A letter touched in the text ("en L"): its drawing and the letter; "" for a call to a drawing ("fig. 3")
     // (kept when "Dessin entier" opens the viewer, so that back comes back to it)
     var letterFig by rememberSaveable(article.id) { mutableStateOf<Int?>(null) }
@@ -244,12 +252,12 @@ fun ArticleScreen(
                     modifier = Modifier.clickable { scope.launch { listState.animateScrollToItem(0) } },
                 )
             },
-            navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour") } },
+            navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Retour")) } },
             actions = {
-                IconButton(onClick = { searching = true }) { Icon(Icons.Filled.Search, contentDescription = "Chercher dans l’article") }
+                IconButton(onClick = { searching = true }) { Icon(Icons.Filled.Search, contentDescription = tr("Chercher dans l’article")) }
                 // The drawings, from anywhere in a long article.
                 if (figures.isNotEmpty() && listState.firstVisibleItemIndex > 0) TextButton(onClick = onGallery) {
-                    Text(if (figures.size == 1) "1 dessin" else "${figures.size} dessins")
+                    Text(count(figures.size, "1 dessin", "%d dessins"))
                 }
                 HomeButton()
             },
@@ -263,9 +271,9 @@ fun ArticleScreen(
                     Text(article.title.uppercase(), fontFamily = Garamond, fontWeight = FontWeight.Bold, fontSize = 30.sp, letterSpacing = 0.06.em, lineHeight = 34.sp)
                     Spacer(Modifier.height(4.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Tome ${roman(article.volume)}", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+                        Text(tr("Tome %s", roman(article.volume)), style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
                         if (figures.isNotEmpty()) TextButton(onClick = onGallery) {
-                            Text(if (figures.size == 1) "1 dessin" else "${figures.size} dessins")
+                            Text(count(figures.size, "1 dessin", "%d dessins"))
                         }
                     }
                 }
@@ -282,7 +290,8 @@ fun ArticleScreen(
                             fontStyle = if (block.verse) FontStyle.Italic else FontStyle.Normal,
                         ),
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 7.dp).then(
-                            flash?.takeIf { it.block == i }?.let { m -> Modifier.drawWithContent { letterMark(layouts[i], m, flashA.value, ringA.value, colors.primary); drawContent() } } ?: Modifier),
+                            flash?.takeIf { it.block == i }?.let { m -> Modifier.drawWithContent { letterMark(layouts[i], m, flashA.value, ringA.value, colors.primary); drawContent() } } ?: Modifier)
+                            .then(longPress({ layouts[i] }) { article.original?.at(it, block = i) }),
                     )
                     is Block.Heading -> Text(
                         withFound(spansToText(block.spans, colors.primary, onOpen, placesByBlock[i].orEmpty(), onPlace, hl(0, i), onLetter, paper.letterText) { note = it },
@@ -308,14 +317,16 @@ fun ArticleScreen(
                                 append(withFound(spansToText(n, colors.primary, onOpen, placesByNote[i].orEmpty(), onPlace, hl(1, i)) {}, foundIn[1 to i].orEmpty(), current, colors.primary, colors.onPrimary)) },
                             style = Reading.copy(fontSize = 16.sp, lineHeight = 22.sp, textAlign = TextAlign.Start),
                             onTextLayout = { noteLayouts[i] = it },
-                            modifier = Modifier.padding(vertical = 3.dp).onPlaced { noteTops[i] = it.positionInParent().y + with(density) { 16.dp.toPx() } },
+                            modifier = Modifier.padding(vertical = 3.dp).onPlaced { noteTops[i] = it.positionInParent().y + with(density) { 16.dp.toPx() } }
+                                // (the note's text comes after its number, "12. ")
+                                .then(longPress({ noteLayouts[i] }) { article.original?.at(it - "${i + 1}. ".length, note = i + 1) }),
                         )
                     }
                 }
             }
             if (article.links.isNotEmpty()) item(key = "links") {
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
-                    Text("Articles cités", style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant)
+                    Text(tr("Articles cités"), style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant)
                     Spacer(Modifier.height(8.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         article.links.forEach { e ->
@@ -351,11 +362,19 @@ fun ArticleScreen(
                 onLetter = { l -> val from = letterText; letterFig = null; fromDrawing(fid, from, fid, l) }, tappable = { (fid to it) in mentions })
         }
     }
+    french?.let { fr ->
+        ModalBottomSheet(onDismissRequest = { french = null }) {
+            Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 40.dp)) {
+                Text(tr("Texte original"), style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+                Text(fr, style = Reading.copy(textAlign = TextAlign.Start), modifier = Modifier.padding(top = 6.dp))
+            }
+        }
+    }
     note?.let { n ->
         ModalBottomSheet(onDismissRequest = { note = null }) {
             Text(
                 buildAnnotatedString {
-                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("Note $n. ") }
+                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(tr("Note %d. ", n)) }
                     append(spansToText(article.notes.getOrElse(n - 1) { emptyList() }, colors.primary, { note = null; onOpen(it) },
                         placesByNote[n - 1].orEmpty(), { note = null; onPlace(it) }, hl(1, n - 1)) {})
                 },
@@ -382,7 +401,7 @@ private fun FigureCard(
             // Narrow drawings (plans, profiles) are not blown up beyond twice their size.
             val maxW = with(LocalDensity.current) { (f.width * 2).toDp() }
             Box(Modifier.widthIn(max = maxW).heightIn(max = 560.dp)) { LetteredDrawing(f, letters, px, onLetter = onLetter, tappable = tappable) }
-            val caption = listOfNotNull(f.number?.let { "Fig. $it" }, f.engraver?.let { "gravé par $it" }).joinToString(" · ")
+            val caption = listOfNotNull(f.number?.let { "Fig. $it" }, f.engraver?.let { tr("gravé par %s", it) }).joinToString(" · ")
             if (caption.isNotEmpty()) Text(caption, fontFamily = Garamond, fontSize = 15.sp, color = paper.ink.copy(alpha = 0.75f), modifier = Modifier.padding(top = 6.dp))
         }
     }

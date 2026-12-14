@@ -57,7 +57,7 @@ fun GalleryScreen(article: Article, onBack: () -> Unit, onFigure: (Int) -> Unit)
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         TopAppBar(
             title = { Text(article.title, fontFamily = Garamond, fontSize = 22.sp, maxLines = 1) },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour") } },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Retour")) } },
             actions = { HomeButton() },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
         )
@@ -98,16 +98,16 @@ fun FigureScreen(
                 Column {
                     Text(title, fontFamily = Garamond, fontSize = 20.sp, maxLines = 1, color = paper.onScreen)
                     Text(
-                        listOfNotNull(caption(pager.currentPage), f?.number?.let { "Fig. $it" }, f?.engraver?.let { "gravé par $it" }, "${pager.currentPage + 1} / ${figures.size}").joinToString(" · "),
+                        listOfNotNull(caption(pager.currentPage), f?.number?.let { "Fig. $it" }, f?.engraver?.let { tr("gravé par %s", it) }, "${pager.currentPage + 1} / ${figures.size}").joinToString(" · "),
                         fontSize = 13.sp, color = paper.onScreen.copy(alpha = 0.7f),
                     )
                 }
             },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = paper.onScreen) } },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Retour"), tint = paper.onScreen) } },
             actions = {
                 // The drawing where it stands in his text, with what he says of it.
                 if (onText != null) TextButton(onClick = { figures.getOrNull(pager.currentPage)?.let { onText(it.id) } }) {
-                    Text("Dans le texte", color = MaterialTheme.colorScheme.primary)
+                    Text(tr("Dans le texte"), color = MaterialTheme.colorScheme.primary)
                 }
                 HomeButton(tint = paper.onScreen)
             },

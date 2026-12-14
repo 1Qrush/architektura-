@@ -46,6 +46,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         Appearance.load(this)
+        Lang.load(this)
+        Esperanto.init(this)
         setContent { ArkitekturoTheme { App() } }
     }
 }
@@ -164,9 +166,17 @@ private fun WithArticle(
     d: Dictionary, cache: HashMap<Int, Pair<Article, List<TextMention>>>, id: Int,
     content: @Composable (Article, List<TextMention>) -> Unit,
 ) {
-    var loaded by remember(id) { mutableStateOf(cache[id]) }
-    LaunchedEffect(id) {
-        if (loaded == null) loaded = withContext(Dispatchers.IO) { d.article(id) to d.textMentions(id) }.also { cache[id] = it }
+    // In Esperanto, the translated article when there is one (kept apart: the key is negative), without the places
+    // found in his French (their positions are in his text)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val eo = Lang.eo && Esperanto.has(id)
+    val key = if (eo) -id else id
+    var loaded by remember(key) { mutableStateOf(cache[key]) }
+    LaunchedEffect(key) {
+        if (loaded == null) loaded = withContext(Dispatchers.IO) {
+            val a = d.article(id)
+            if (eo) (Esperanto.article(context, a) ?: a) to emptyList() else a to d.textMentions(id)
+        }.also { cache[key] = it }
     }
     val l = loaded
     if (l == null) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding())

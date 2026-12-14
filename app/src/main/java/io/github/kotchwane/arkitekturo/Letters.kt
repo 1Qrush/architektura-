@@ -207,11 +207,11 @@ fun LetterSheet(
         Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    (f.number?.let { "Fig. $it" } ?: "Le dessin") + (if (letter.isNotEmpty()) ", en $letter" else ""), fontFamily = Garamond, fontSize = 20.sp,
+                    (f.number?.let { "Fig. $it" } ?: tr("Le dessin")) + (if (letter.isNotEmpty()) tr(", en %s", letter) else ""), fontFamily = Garamond, fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold, color = paper.onScreen, modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = onWhole) { Text("Dessin entier") }
-                IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Fermer", tint = paper.onScreen) }
+                TextButton(onClick = onWhole) { Text(tr("Dessin entier")) }
+                IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = tr("Fermer"), tint = paper.onScreen) }
             }
             BoxWithConstraints(
                 Modifier.fillMaxWidth().height(screenH * 0.8f - 104.dp).padding(horizontal = 12.dp).clip(RoundedCornerShape(4.dp)),
@@ -286,9 +286,9 @@ fun LetterSheet(
             }
             Text(
                 when {
-                    all.isEmpty() && letter.isNotEmpty() -> "Cette lettre n’est pas encore placée sur le dessin."
-                    onLetter != null -> "Pincer pour agrandir ; toucher une lettre pour la retrouver dans le texte."
-                    else -> "Pincer pour agrandir."
+                    all.isEmpty() && letter.isNotEmpty() -> tr("Cette lettre n’est pas encore placée sur le dessin.")
+                    onLetter != null -> tr("Pincer pour agrandir ; toucher une lettre pour la retrouver dans le texte.")
+                    else -> tr("Pincer pour agrandir.")
                 },
                 fontFamily = Garamond, fontSize = 15.sp, color = paper.ink.copy(alpha = 0.65f),
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),

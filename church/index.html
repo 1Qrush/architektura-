@@ -204,6 +204,23 @@ figcaption { display: flex; justify-content: space-between; gap: 8px; padding: 8
 </aside>
 
 <script>
+// The app's language (?lang=eo, chosen in the app's À propos): the page's own words in Esperanto, asked of the app,
+// which reads them in its assets/eo.tsv. His article titles stay French; a word missing there stays French too.
+const EO = /[?&]lang=eo\b/.test(location.search), trCache = new Map();
+function trEo(fr) {
+  if (!EO || !fr || !window.Arkitekturo || !window.Arkitekturo.tr) return fr;
+  let s = trCache.get(fr);
+  if (s === undefined) { s = window.Arkitekturo.tr(fr) || fr; trCache.set(fr, s); }
+  return s;
+}
+// the words written in the page itself: buttons, hint, status, labels for screen readers
+function translatePage() {
+  if (!EO) return;
+  document.querySelectorAll("#view-3 button, #hint3, #status, #panel h2, #panel button").forEach(el =>
+    el.childNodes.forEach(n => { if (n.nodeType === 3 && n.nodeValue.trim()) n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), trEo(n.nodeValue.trim())); }));
+  document.querySelectorAll("[aria-label]").forEach(el => el.setAttribute("aria-label", trEo(el.getAttribute("aria-label"))));
+}
+translatePage();
 if (/[?&]app\b/.test(location.search)) document.documentElement.classList.add("app");   // APP BRIDGE
 /* ---------- Parts and their articles (from pipeline/parts.tsv; titles exactly as in the Dictionnaire) ---------- */
 // The theme the app chose ("?theme=dark|light"; without it, the phone's), and its changes while the page is open.
@@ -285,8 +302,8 @@ function select(key) {
   const panel = document.getElementById("panel");
   if (!key) { panel.dataset.open = "false"; return; }
   const r = REG[key] || ZONES[key], { part, list } = articlesOf(r);
-  document.getElementById("p-name").textContent = r.label;
-  document.getElementById("p-meta").textContent = (r.ctx ? r.ctx + " · " : "") + list.length + " articles";
+  document.getElementById("p-name").textContent = trEo(r.label);
+  document.getElementById("p-meta").textContent = (r.ctx ? trEo(r.ctx) + " · " : "") + (list.length === 1 ? trEo("1 article") : trEo("%d articles").replace("%d", list.length));
   const ul = document.getElementById("p-chips");
   ul.replaceChildren();
   const chip = (t, cls) => { const li = document.createElement("li"), b = document.createElement("button");
@@ -317,7 +334,7 @@ function buildLegend(id, keys) {
   REGIONS.filter(r => keys.includes(r.key)).forEach(r => {
     const li = document.createElement("li"), b = document.createElement("button");
     b.type = "button"; b.dataset.key = r.key; b.setAttribute("aria-pressed", "false");
-    b.append(r.label);
+    b.append(trEo(r.label));
     b.addEventListener("click", () => select(current === r.key ? null : r.key));
     li.append(b); ul.append(li);
   });
@@ -986,14 +1003,14 @@ window.churchTab = 1;
 (function () {
 const status = document.getElementById("status");
 if (!window.THREE || !THREE.OrbitControls || !THREE.LineSegments2) {
-  status.textContent = "La vue en 3D n’a pas pu se charger (pas de connexion ?).";
+  status.textContent = trEo("La vue en 3D n’a pas pu se charger (pas de connexion ?).");
   return;
 }
 const { OrbitControls, LineSegments2, LineSegmentsGeometry, LineMaterial } = THREE;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const stage = document.getElementById("stage"), canvas = document.getElementById("c3");
 let started = false;
-function start() { if (started) return; started = true; try { init(); } catch (err) { status.hidden = false; status.textContent = "La vue en 3D n’a pas pu s’ouvrir sur cet appareil."; console.error(err); } }
+function start() { if (started) return; started = true; try { init(); } catch (err) { status.hidden = false; status.textContent = trEo("La vue en 3D n’a pas pu s’ouvrir sur cet appareil."); console.error(err); } }
 window.addEventListener("church-tab", e => { if (e.detail === 1) start(); });
 if (window.churchTab === 1) setTimeout(start);   // shown from the start: once this script has run
 buildLegend("legend3", REGIONS.map(r => r.key));
@@ -3095,7 +3112,7 @@ function init() {
     if (on === inside) return;
     inside = on;
     stEl.hidden = !on; cutBtn.hidden = on; insideBtn.hidden = on; outBtn.hidden = !on;
-    if (hint) hint.textContent = on ? "Faire glisser pour regarder autour, toucher le sol pour y aller, toucher un point bleu pour lire son nom." : hintOut;
+    if (hint) hint.textContent = on ? trEo("Faire glisser pour regarder autour, toucher le sol pour y aller, toucher un point bleu pour lire son nom.") : hintOut;
     GLOW.value = on ? 1 : 0;
     if (on) {
       if (cut) { cut = false; cutBtn.setAttribute("aria-pressed", "false"); allSurf().concat(allLines(), allFast()).forEach(m => { m.clippingPlanes = []; m.needsUpdate = true; }); }
@@ -3400,19 +3417,19 @@ function init() {
     pool.forEach((e, i) => { const it = shown[i]; e.classList.toggle("off", !it); if (it) e.style.transform = `translate(${it[1][0]}px, ${it[1][1]}px)`; });
     const c = chosen && shown.find(([o]) => o === chosen);
     pill.hidden = !c;
-    if (c) { pill.textContent = chosen.n; pill.style.left = Math.min(w - 8 - pill.offsetWidth / 2, Math.max(8 + pill.offsetWidth / 2, c[1][0])) + "px"; pill.style.top = (c[1][1] - 12) + "px"; }
+    if (c) { pill.textContent = trEo(chosen.n); pill.style.left = Math.min(w - 8 - pill.offsetWidth / 2, Math.max(8 + pill.offsetWidth / 2, c[1][0])) + "px"; pill.style.top = (c[1][1] - 12) + "px"; }
   };
   function chooseName(o) {
     select(null);
     chosen = o;
     const panel = document.getElementById("panel"), meta = document.getElementById("p-meta"), ul = document.getElementById("p-chips");
-    document.getElementById("p-name").textContent = o.n;
+    document.getElementById("p-name").textContent = trEo(o.n);
     // APP BRIDGE: his first sentence, from the app's dictionary
     const intro = window.Arkitekturo && window.Arkitekturo.intro ? window.Arkitekturo.intro(o.a) : "";
     meta.textContent = intro || ""; meta.classList.toggle("intro", !!intro);
     ul.replaceChildren();
     const li = document.createElement("li"), b = document.createElement("button");
-    b.type = "button"; b.className = "go"; b.textContent = `Lire « ${o.a.split(".")[0]} »`;
+    b.type = "button"; b.className = "go"; b.textContent = trEo("Lire « %s »").replace("%s", o.a.split(".")[0]);
     b.addEventListener("click", () => { if (window.Arkitekturo) window.Arkitekturo.article(o.a); });
     li.append(b); ul.append(li);
     panel.dataset.open = "true";

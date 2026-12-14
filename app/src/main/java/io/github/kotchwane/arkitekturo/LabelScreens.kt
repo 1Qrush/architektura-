@@ -68,7 +68,7 @@ fun LazyListScope.labelledFigures(
     if (figures.isEmpty() && map == null) return
     item(key = "labelsTitle") {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp)) {
-            Text("Toucher le dessin", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 24.sp)
+            Text(tr("Toucher le dessin"), fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 24.sp)
             TitleRule()
         }
     }
@@ -80,7 +80,7 @@ fun LazyListScope.labelledFigures(
         if (list.isEmpty()) continue
         if (groups.size > 1) item(key = "group$g") {
             Text(
-                g, fontFamily = Garamond, fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                tr(g), fontFamily = Garamond, fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 2.dp),
             )
         }
@@ -109,29 +109,29 @@ private fun MapCard(map: PartsMap, parts: List<PartEntry>, introOf: (Int) -> Str
             .border(1.dp, paper.rule, RoundedCornerShape(6.dp)).padding(10.dp),
     ) { OnPaper {
         Text(
-            "L’église, partie par partie", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 20.sp,
+            tr("L’église, partie par partie"), fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 20.sp,
             color = paper.ink, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp), textAlign = TextAlign.Center,
         )
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val h = maxWidth * map.figure.height / map.figure.width
             Box(Modifier.size(maxWidth, h).clickable(onClick = onOpen)) {
                 Drawing(map.figure.id, map.figure.width, map.figure.height, maxWidth = 900, modifier = Modifier.fillMaxSize())
-                Dots(map.points.map { it.x to it.y }, selected, paper, selected?.let { map.points[it].part.name }) { selected = it }
+                Dots(map.points.map { it.x to it.y }, selected, paper, selected?.let { tr(map.points[it].part.name) }) { selected = it }
             }
         }
         val sel = selected?.let { map.points.getOrNull(it) }
         if (sel == null) Text(
-            "Toucher un point du dessin pour voir cette partie de l’église.",
+            tr("Toucher un point du dessin pour voir cette partie de l’église."),
             fontFamily = Garamond, fontSize = 16.sp, color = paper.ink.copy(alpha = 0.7f), textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         ) else Column(Modifier.padding(top = 10.dp)) {
-            PanelRow(sel.part.name, "Voir") { onPart(sel.part) }
+            PanelRow(tr(sel.part.name), tr("Voir")) { onPart(sel.part) }
             sel.article?.let { IntroText(it, introOf, paper.ink) }
         }
         if (elsewhere.isNotEmpty()) {
-            Text("Et aussi", fontFamily = Garamond, fontSize = 18.sp, color = paper.ink.copy(alpha = 0.7f), modifier = Modifier.padding(top = 10.dp))
+            Text(tr("Et aussi"), fontFamily = Garamond, fontSize = 18.sp, color = paper.ink.copy(alpha = 0.7f), modifier = Modifier.padding(top = 10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                elsewhere.forEach { p -> AssistChip(onClick = { onPart(p) }, label = { Text(p.name) }) }
+                elsewhere.forEach { p -> AssistChip(onClick = { onPart(p) }, label = { Text(tr(p.name)) }) }
             }
         }
     } }
@@ -161,10 +161,10 @@ private fun LabelledCard(lf: LabelledFigure, modifier: Modifier, onClick: () -> 
             Drawing(lf.figure.id, lf.figure.width, lf.figure.height, maxWidth = 480)
         }
         Text(
-            buildAnnotatedString { appendWithCenturies(lf.title) }, fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 20.sp,
+            buildAnnotatedString { appendWithCenturies(tr(lf.title)) }, fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 20.sp,
             color = paper.ink, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp),
         )
-        Text("${lf.labels.size} noms", fontSize = 12.sp, color = paper.ink.copy(alpha = 0.65f), textAlign = TextAlign.Center)
+        Text(tr("%d noms", lf.labels.size), fontSize = 12.sp, color = paper.ink.copy(alpha = 0.65f), textAlign = TextAlign.Center)
     }
 }
 
@@ -210,14 +210,14 @@ private fun Dots(points: List<Pair<Float, Float>>, selected: Int?, paper: Paper,
 private fun TouchScreen(
     barTitle: String, title: String, figure: Block.Figure, points: List<Pair<Float, Float>>, names: List<String>,
     selected: Int?, onSelect: (Int?) -> Unit, onBack: () -> Unit,
-    hint: String = "Toucher un point du dessin pour en voir le nom, puis lire ce qu’en dit Viollet-le-Duc.",
+    hint: String = tr("Toucher un point du dessin pour en voir le nom, puis lire ce qu’en dit Viollet-le-Duc."),
     actions: @Composable () -> Unit = {}, below: @Composable () -> Unit = {}, subtitle: String? = null, panel: @Composable (Int) -> Unit,
 ) {
     val paper = LocalPaper.current
     Column(Modifier.fillMaxSize().background(paper.screen)) {
         TopAppBar(
             title = { Text(barTitle, fontFamily = Garamond, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = paper.onScreen) },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = paper.onScreen) } },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Retour"), tint = paper.onScreen) } },
             actions = { actions(); HomeButton(tint = paper.onScreen) },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = paper.screen),
         )
@@ -269,11 +269,11 @@ fun LabelScreen(lf: LabelledFigure, introOf: (Int) -> String?, onBack: () -> Uni
     val paper = LocalPaper.current
     var selected by rememberSaveable(lf.figure.id) { mutableStateOf<Int?>(null) }
     TouchScreen(
-        figureSource(lf), lf.title, lf.figure, lf.labels.map { it.x to it.y }, lf.labels.map { it.name }, selected, { selected = it }, onBack,
-        actions = { IconButton(onClick = { onArticle(lf.article) }) { Text("Lire", color = MaterialTheme.colorScheme.primary) } }, subtitle = lf.where,
+        figureSource(lf), tr(lf.title), lf.figure, lf.labels.map { it.x to it.y }, lf.labels.map { tr(it.name) }, selected, { selected = it }, onBack,
+        actions = { IconButton(onClick = { onArticle(lf.article) }) { Text(tr("Lire"), color = MaterialTheme.colorScheme.primary) } }, subtitle = lf.where,
     ) { i ->
         val l = lf.labels[i]
-        PanelRow(l.name, "Lire « ${l.articleTitle} »") { onArticle(l.article) }
+        PanelRow(tr(l.name), tr("Lire « %s »", l.articleTitle)) { onArticle(l.article) }
         IntroText(l.article, introOf, MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -286,20 +286,20 @@ fun PartsMapScreen(map: PartsMap, parts: List<PartEntry>, introOf: (Int) -> Stri
     var selected by rememberSaveable { mutableStateOf<Int?>(null) }
     val elsewhere = remember(map, parts) { parts.filter { p -> map.points.none { it.part.id == p.id } } }
     TouchScreen(
-        "Cathédrale, fig. ${map.figure.number}", "L’église, partie par partie", map.figure, map.points.map { it.x to it.y },
-        map.points.map { it.part.name }, selected, { selected = it }, onBack,
-        hint = "Toucher un point du dessin pour voir cette partie de l’église et ce qu’il en dit.",
+        "Cathédrale, fig. ${map.figure.number}", tr("L’église, partie par partie"), map.figure, map.points.map { it.x to it.y },
+        map.points.map { tr(it.part.name) }, selected, { selected = it }, onBack,
+        hint = tr("Toucher un point du dessin pour voir cette partie de l’église et ce qu’il en dit."),
         below = {
             if (elsewhere.isNotEmpty()) Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
-                Text("Et aussi", fontFamily = Garamond, fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("Et aussi"), fontFamily = Garamond, fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    elsewhere.forEach { p -> AssistChip(onClick = { onPart(p) }, label = { Text(p.name) }) }
+                    elsewhere.forEach { p -> AssistChip(onClick = { onPart(p) }, label = { Text(tr(p.name)) }) }
                 }
             }
         },
     ) { i ->
         val pt = map.points[i]
-        PanelRow(pt.part.name, "Voir") { onPart(pt.part) }
+        PanelRow(tr(pt.part.name), tr("Voir")) { onPart(pt.part) }
         pt.article?.let { IntroText(it, introOf, MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }

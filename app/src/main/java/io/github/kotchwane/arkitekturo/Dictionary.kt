@@ -100,6 +100,8 @@ data class Article(
     val next: Entry?,
     /** The engraved letters of its drawings, by drawing id */
     val letters: Map<Int, List<FigLetter>> = emptyMap(),
+    /** Shown in Esperanto: his French, sentence by sentence (see [Esperanto]); null when shown as he wrote it */
+    val original: Original? = null,
 ) {
     val figures: List<Block.Figure> get() = blocks.filterIsInstance<Block.Figure>()
 }
@@ -407,7 +409,7 @@ class Dictionary private constructor(private val db: SQLiteDatabase) {
             )
         }
 
-        private fun parseBlocks(a: JSONArray): List<Block> = List(a.length()) { i ->
+        internal fun parseBlocks(a: JSONArray): List<Block> = List(a.length()) { i ->
             val o = a.getJSONObject(i)
             when (o.getString("t")) {
                 "h" -> Block.Heading(parseSpans(o.getJSONArray("s")))
@@ -417,6 +419,6 @@ class Dictionary private constructor(private val db: SQLiteDatabase) {
             }
         }
 
-        private fun parseNotes(a: JSONArray): List<List<Span>> = List(a.length()) { parseSpans(a.getJSONArray(it)) }
+        internal fun parseNotes(a: JSONArray): List<List<Span>> = List(a.length()) { parseSpans(a.getJSONArray(it)) }
     }
 }

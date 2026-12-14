@@ -16,5 +16,5 @@ val LocalGoHome = compositionLocalOf<(() -> Unit)?> { null }
 @Composable
 fun HomeButton(tint: Color = LocalContentColor.current) {
     val goHome = LocalGoHome.current ?: return
-    IconButton(onClick = goHome) { Icon(Icons.Outlined.Home, contentDescription = "Accueil", tint = tint) }
+    IconButton(onClick = goHome) { Icon(Icons.Outlined.Home, contentDescription = tr("Accueil"), tint = tint) }
 }

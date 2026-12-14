@@ -1,0 +1,58 @@
+package io.github.kotchwane.arkitekturo
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
+/**
+ * The app's language: French (as written) or Esperanto, chosen in À propos. Only the app's own words change: his
+ * articles, captions and notes, the titles of the articles, and the names of places and buildings stay French.
+ *
+ * The translations are in assets/eo.tsv, one line per French text: the French exactly as the code or the data
+ * writes it, a tab, its Esperanto. A text missing there shows in French ([missing] lists them, for the tests).
+ */
+object Lang {
+    var eo by mutableStateOf(false)
+        private set
+    private var table: Map<String, String> = emptyMap()
+    private fun prefs(context: Context) = context.getSharedPreferences("appearance", Context.MODE_PRIVATE)
+
+    fun load(context: Context) {
+        eo = prefs(context).getBoolean("eo", false)
+        if (table.isEmpty()) table = read(context)
+    }
+
+    fun setEo(context: Context, on: Boolean) {
+        if (table.isEmpty()) table = read(context)
+        eo = on; prefs(context).edit().putBoolean("eo", on).apply()
+    }
+
+    /** The Esperanto of [fr], or null: for the 3D page, which asks for its own words. */
+    fun esperanto(fr: String): String? = table[fr]
+
+    /** French texts asked for in Esperanto and not in the table (since the start). */
+    val missing = mutableSetOf<String>()
+
+    fun tr(fr: String): String {
+        if (!eo) return fr
+        return table[fr] ?: fr.also { if (fr.isNotBlank()) missing.add(fr) }
+    }
+
+    private fun read(context: Context): Map<String, String> = runCatching {
+        context.assets.open("eo.tsv").bufferedReader().useLines { lines ->
+            lines.filter { it.isNotBlank() && !it.startsWith("#") }.mapNotNull { l ->
+                val tab = l.indexOf('\t'); if (tab < 0) null else l.substring(0, tab) to l.substring(tab + 1).replace("\\n", "\n")
+            }.toMap()
+        }
+    }.getOrDefault(emptyMap())
+}
+
+/** [fr] in the chosen language. Read in composition, so a change of language redraws what shows it. */
+fun tr(fr: String): String = Lang.tr(fr)
+
+/** A template ("Tome %s", "%d dessins") in the chosen language, then filled. */
+fun tr(fr: String, vararg args: Any): String = Lang.tr(fr).format(*args)
+
+/** "1 dessin" / "%d dessins", in the chosen language: [one] for 1, [many] (with %d) otherwise. */
+fun count(n: Int, one: String, many: String): String = if (n == 1) tr(one) else tr(many, n)

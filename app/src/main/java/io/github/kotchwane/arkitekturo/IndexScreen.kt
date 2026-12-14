@@ -138,10 +138,10 @@ fun IndexScreen(
     val bar: @Composable (church: Boolean) -> Unit = { church ->
         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).onSizeChanged { if (!church) barHeight = it.height }) {
             PrimaryTabRow(selectedTabIndex = listOf(2, 0, 1, 3).indexOf(tab), containerColor = MaterialTheme.colorScheme.background) {
-                HomeTab("Où regarder", tab == 2) { tab = 2 }
-                HomeTab("Articles", tab == 0) { tab = 0 }
-                HomeTab("Lieux", tab == 1) { tab = 1 }
-                HomeTab("En 3D", tab == 3) { tab = 3 }
+                HomeTab(tr("Où regarder"), tab == 2) { tab = 2 }
+                HomeTab(tr("Articles"), tab == 0) { tab = 0 }
+                HomeTab(tr("Lieux"), tab == 1) { tab = 1 }
+                HomeTab(tr("En 3D"), tab == 3) { tab = 3 }
             }
             // the search of the list below, saying what it searches
             if (!church && (tab == 0 || tab == 1)) OutlinedTextField(
@@ -150,10 +150,10 @@ fun IndexScreen(
                 // bar, pinned there, was made again and lost the focus (the keyboard closed after one letter)
                 onValueChange = { if (field.text.isBlank() && it.text.isNotBlank()) listState.requestScrollToItem(1); field = it },
                 modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp),
-                placeholder = { Text(if (tab == 1) "Chercher une ville, une église…" else "Chercher dans les articles…", maxLines = 1) },
+                placeholder = { Text(if (tab == 1) tr("Chercher une ville, une église…") else tr("Chercher dans les articles…"), maxLines = 1) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
-                    if (query.isNotEmpty()) IconButton(onClick = { field = TextFieldValue() }) { Icon(Icons.Filled.Clear, contentDescription = "Effacer") }
+                    if (query.isNotEmpty()) IconButton(onClick = { field = TextFieldValue() }) { Icon(Icons.Filled.Clear, contentDescription = tr("Effacer")) }
                 },
                 shape = RoundedCornerShape(28.dp),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -168,7 +168,7 @@ fun IndexScreen(
                     l.toString(), fontFamily = Garamond, fontSize = 19.sp, fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
                     // jumps, not animations: an animation would build every row on the way
-                    modifier = Modifier.clickable(onClickLabel = "Aller à la lettre $l") { scope.launch { listState.scrollToItem(i, -barHeight) } }
+                    modifier = Modifier.clickable(onClickLabel = tr("Aller à la lettre %s", l)) { scope.launch { listState.scrollToItem(i, -barHeight) } }
                         .padding(horizontal = 9.dp, vertical = 8.dp),
                 )
             }
@@ -208,18 +208,18 @@ fun IndexScreen(
                 if (ph.isNotEmpty()) item(key = "toPlaces") {
                     val n = ph.count { it.building == null }.takeIf { it > 0 } ?: ph.size
                     Text(
-                        (if (n == 1) "1 lieu" else "$n lieux") + " pour « ${query.trim()} » →",
+                        count(n, "1 lieu", "%d lieux") + tr(" pour « %s » →", query.trim()),
                         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.fillMaxWidth().clickable { carry = true; tab = 1 }.padding(horizontal = 20.dp, vertical = 12.dp),
                     )
                 }
-                if (h != null && h.isEmpty()) item(key = "none") { Empty("Aucun article") }
+                if (h != null && h.isEmpty()) item(key = "none") { Empty(tr("Aucun article")) }
                 if (h != null) items(h, key = { "s${it.id}" }) { hit -> HitRow(hit) { onOpen(hit.id) } }
             }
             tab == 1 && !searching -> placesList(places, nearby, onNearby) { onPlace(it, null) }
             tab == 1 -> {
                 val ph = placeHits
-                if (ph != null && ph.isEmpty()) item(key = "none") { Empty("Aucun lieu") }
+                if (ph != null && ph.isEmpty()) item(key = "none") { Empty(tr("Aucun lieu")) }
                 if (ph != null) items(ph, key = { "p${it.place.id}-${it.building?.id}" }) { hit ->
                     val b = hit.building
                     PlaceRow(
@@ -253,12 +253,12 @@ private fun Hero(onAbout: () -> Unit) {
         Row(Modifier.weight(1f)) {
             Text("Arkitekturo", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, maxLines = 1,
                 modifier = Modifier.alignByBaseline())
-            Text("d’après Viollet-le-Duc", fontFamily = Garamond, fontStyle = FontStyle.Italic, fontSize = 17.sp, maxLines = 1,
+            Text(tr("d’après Viollet-le-Duc"), fontFamily = Garamond, fontStyle = FontStyle.Italic, fontSize = 17.sp, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.alignByBaseline().padding(start = 10.dp))
         }
         IconButton(onClick = onAbout) {
-            Icon(Icons.Outlined.Info, contentDescription = "À propos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Outlined.Info, contentDescription = tr("À propos"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -276,7 +276,7 @@ private fun EntryRow(e: Entry, onClick: () -> Unit) {
     ) {
         Text(e.title, fontFamily = Garamond, fontSize = 20.sp, modifier = Modifier.weight(1f))
         if (e.nfig > 0) Text(
-            if (e.nfig == 1) "1 dessin" else "${e.nfig} dessins",
+            count(e.nfig, "1 dessin", "%d dessins"),
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

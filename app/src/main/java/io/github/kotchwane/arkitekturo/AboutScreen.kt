@@ -129,8 +129,8 @@ fun AboutScreen(onBack: () -> Unit) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }   // the licence unfolded
     Column(Modifier.fillMaxSize().background(colors.background)) {
         TopAppBar(
-            title = { Text("À propos", fontFamily = Garamond, fontSize = 22.sp, maxLines = 1) },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour") } },
+            title = { Text(tr("À propos"), fontFamily = Garamond, fontSize = 22.sp, maxLines = 1) },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Retour")) } },
             actions = { HomeButton() },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background),
         )
@@ -140,40 +140,41 @@ fun AboutScreen(onBack: () -> Unit) {
                     Text("Arkitekturo" + if (version.isNotEmpty()) " $version" else "", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 26.sp)
                     // the work it is made from, in full (the home screen says only « d’après Viollet-le-Duc »)
                     Text(
-                        withSuperscripts("D’après le Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle d’Eugène Viollet-le-Duc (1854–1868)."),
+                        withSuperscripts(tr("D’après le Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle d’Eugène Viollet-le-Duc (1854–1868).")),
                         fontFamily = Garamond, fontSize = 17.sp, lineHeight = 23.sp, modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
                     )
                     Text(
-                        "Découvrir et comprendre l’architecture médiévale à travers le chef-d’œuvre de Viollet-le-Duc.",
+                        tr("Découvrir et comprendre l’architecture médiévale à travers le chef-d’œuvre de Viollet-le-Duc."),
                         fontFamily = Garamond, fontStyle = FontStyle.Italic, fontSize = 17.sp, lineHeight = 23.sp, color = colors.onSurfaceVariant,
                     )
                     Text(
-                        "Arkitekturo est un logiciel libre, gratuit, sans publicité, sans traçage, que chacun est libre d’étudier et de " +
-                            "modifier – sous licence GNU GPL v3.",
+                        tr("Arkitekturo est un logiciel libre, gratuit, sans publicité, sans traçage, que chacun est libre d’étudier et de " +
+                            "modifier – sous licence GNU GPL v3."),
                         fontFamily = Garamond, fontSize = 17.sp, lineHeight = 24.sp, modifier = Modifier.padding(top = 14.dp),
                     )
                 }
             }
+            item(key = "lang") { LangChoice() }
             item(key = "theme") { ThemeChoice() }
             // how the drawings look in the dark: not asked when the app is always light
             if (Appearance.theme != 1) item(key = "night") { NightChoice() }
             CREDITS.forEach { c ->
                 item(key = c.title) {
                     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
-                        Text(c.title, fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
+                        Text(tr(c.title), fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
                         c.text.forEach {
-                            Text(withSuperscripts(it), fontFamily = Garamond, fontSize = 17.sp, lineHeight = 24.sp, modifier = Modifier.padding(top = 6.dp))
+                            Text(withSuperscripts(tr(it)), fontFamily = Garamond, fontSize = 17.sp, lineHeight = 24.sp, modifier = Modifier.padding(top = 6.dp))
                         }
                         c.links.forEach { (label, url) ->
                             Text(
-                                "$label ›", fontFamily = Garamond, fontSize = 17.sp, color = colors.primary,
+                                "${tr(label)} ›", fontFamily = Garamond, fontSize = 17.sp, color = colors.primary,
                                 modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(4.dp)).clickable { runCatching { uri.openUri(url) } }.padding(vertical = 4.dp),
                             )
                         }
                         c.licence?.let { file ->
                             val shown = open == file
                             Text(
-                                if (shown) "Masquer la licence" else "Lire la licence ›", fontFamily = Garamond, fontSize = 17.sp, color = colors.primary,
+                                if (shown) tr("Masquer la licence") else tr("Lire la licence ›"), fontFamily = Garamond, fontSize = 17.sp, color = colors.primary,
                                 modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(4.dp)).clickable { open = if (shown) null else file }.padding(vertical = 4.dp),
                             )
                             if (shown) {
@@ -191,13 +192,34 @@ fun AboutScreen(onBack: () -> Unit) {
     }
 }
 
-/** The dark theme's drawings: as printed, or à la craie. */
+/** The language of the app's own words: French or Esperanto (each named in its own language). */
+@Composable
+private fun LangChoice() {
+    val context = LocalContext.current
+    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
+        Text(tr("Langue"), fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
+        Text(tr("Les articles restent en français."), fontFamily = Garamond, fontSize = 16.sp, lineHeight = 21.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+        listOf(false to "Français", true to "Esperanto").forEach { (eo, label) ->
+            Row(
+                Modifier.fillMaxWidth().padding(top = 2.dp).clip(RoundedCornerShape(6.dp))
+                    .selectable(selected = Lang.eo == eo, role = Role.RadioButton) { Lang.setEo(context, eo) }
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = Lang.eo == eo, onClick = null, modifier = Modifier.padding(end = 12.dp))
+                Text(label, fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 18.sp)
+            }
+        }
+    }
+}
+
 /** Light or dark: as the phone (the default), or always one of them. */
 @Composable
 private fun ThemeChoice() {
     val context = LocalContext.current
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
-        Text("Thème", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
+        Text(tr("Thème"), fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
         listOf(0 to "Comme le téléphone", 1 to "Clair", 2 to "Sombre").forEach { (t, label) ->
             Row(
                 Modifier.fillMaxWidth().padding(top = 2.dp).clip(RoundedCornerShape(6.dp))
@@ -206,19 +228,20 @@ private fun ThemeChoice() {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 RadioButton(selected = Appearance.theme == t, onClick = null, modifier = Modifier.padding(end = 12.dp))
-                Text(label, fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 18.sp)
+                Text(tr(label), fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 18.sp)
             }
         }
     }
 }
 
+/** The dark theme's drawings: as printed, or à la craie. */
 @Composable
 private fun NightChoice() {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
-        Text("En mode sombre", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
-        Text("En mode sombre, afficher les dessins :", fontFamily = Garamond, fontSize = 17.sp, lineHeight = 24.sp,
+        Text(tr("En mode sombre"), fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
+        Text(tr("En mode sombre, afficher les dessins :"), fontFamily = Garamond, fontSize = 17.sp, lineHeight = 24.sp,
             modifier = Modifier.padding(top = 6.dp))
         listOf(
             Triple(false, "Sur papier", "Tels qu’ils ont été gravés et imprimés, sur un papier atténué."),
@@ -232,8 +255,8 @@ private fun NightChoice() {
             ) {
                 RadioButton(selected = Appearance.chalk == chalk, onClick = null, modifier = Modifier.padding(top = 2.dp, end = 12.dp))
                 Column {
-                    Text(label, fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 18.sp)
-                    Text(detail, fontFamily = Garamond, fontSize = 16.sp, lineHeight = 21.sp, color = colors.onSurfaceVariant)
+                    Text(tr(label), fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 18.sp)
+                    Text(tr(detail), fontFamily = Garamond, fontSize = 16.sp, lineHeight = 21.sp, color = colors.onSurfaceVariant)
                 }
             }
         }

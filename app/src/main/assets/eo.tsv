@@ -1,0 +1,396 @@
+# Esperanto of the app's own words (Lang.kt): the French exactly as the code or the data writes it, a tab, its
+# Esperanto. Read by the app at start, and by the 3D page through the app. His articles, captions and notes, the
+# titles of the articles and the names of places and buildings are not here: they stay French.
+# Written after the esperanto skill (Piron's La bona lingvo; every root in Reta Vortaro, the Bona lingvo advice
+# followed). %s and %d are filled by the app. Lines starting with # are comments.
+À propos	Pri Arkitekturo
+Retour	Reen
+D’après le Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle d’Eugène Viollet-le-Duc (1854–1868).	Laŭ la Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle de Eugène Viollet-le-Duc (1854–1868).
+Découvrir et comprendre l’architecture médiévale à travers le chef-d’œuvre de Viollet-le-Duc.	Malkovri kaj kompreni la mezepokan arĥitekturon per la ĉefverko de Viollet-le-Duc.
+Arkitekturo est un logiciel libre, gratuit, sans publicité, sans traçage, que chacun est libre d’étudier et de modifier – sous licence GNU GPL v3.	Arkitekturo estas libera programo, senpaga, sen reklamoj kaj sen spurado, kiun ĉiu rajtas studi kaj ŝanĝi – laŭ la permesilo GNU GPL v3.
+Masquer la licence	Kaŝi la permesilon
+Lire la licence ›	Legi la permesilon ›
+Langue	Lingvo
+Les articles restent en français.	La artikoloj restas en la franca.
+Thème	Aspekto
+En mode sombre	En malhela reĝimo
+En mode sombre, afficher les dessins :	En malhela reĝimo, montri la desegnaĵojn:
+Le texte	La teksto
+Les dessins	La desegnaĵoj
+Les lieux	La lokoj
+L’église en 3D	La preĝejo en 3D
+La typographie	La tiparo
+Le code source	La fontkodo
+Vie privée	Privateco
+Eugène Viollet-le-Duc, Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle, Paris, 1854–1868, dix volumes. Domaine public.	Eugène Viollet-le-Duc, Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle, Parizo, 1854–1868, dek volumoj. Publika havaĵo.
+Transcription de Wikisource, par ses contributeurs bénévoles, sous licence Creative Commons Attribution – Partage dans les mêmes conditions 4.0 (CC BY-SA 4.0). Le texte est repris tel quel et mis en forme pour l’écran : coupé en articles, ses renvois et les lettres de ses dessins rendus touchables. Les erreurs trouvées sont corrigées sur Wikisource, pas dans l’application.	Transskribo de Vikifontaro, farita de ĝiaj volontaj kontribuantoj, laŭ la permesilo Creative Commons Atribuite – Samkondiĉe 4.0 (CC BY-SA 4.0). La teksto estas reprenita senŝanĝe kaj aranĝita por la ekrano: dividita en artikolojn, kun tuŝeblaj referencoj kaj literoj de la desegnaĵoj. Trovitajn erarojn oni korektas ĉe Vikifontaro, ne en la programeto.
+Les figures du Dictionnaire, gravées d’après ses dessins, sont dans le domaine public. Les fichiers viennent de Wikimedia Commons ; les numéros de figure, les signatures des graveurs et les notes ajoutées sur certaines copies en ont été effacés.	La figuroj de la Vortaro, gravuritaj laŭ liaj desegnaĵoj, estas publika havaĵo. La dosieroj venas de Vikimedia Komunejo; el ili estis forviŝitaj la numeroj de la figuroj, la subskriboj de la gravuristoj kaj la notoj aldonitaj sur kelkaj ekzempleroj.
+Seules exceptions, les deux accolades du tableau des couleurs de l’article Vitrail : des images de Vieux têtard, sous licence Creative Commons Attribution – Partage dans les mêmes conditions 3.0 (CC BY-SA 3.0).	Solaj esceptoj: la du kunigaj krampoj de la kolortabelo en la artikolo Vitrail, bildoj de Vieux têtard, laŭ la permesilo Creative Commons Atribuite – Samkondiĉe 3.0 (CC BY-SA 3.0).
+La liste des lieux vient de l’« Index communes » du Dictionnaire sur Wikisource. Les coordonnées et les dédicaces viennent de Wikidata (domaine public, CC0) ; quelques lieux ont été placés à la main.	La listo de la lokoj venas de la «Index communes» de la Vortaro ĉe Vikifontaro. La koordinatoj kaj la dediĉoj venas de Vikidatumoj (publika havaĵo, CC0); kelkajn lokojn ni lokis mane.
+Modélisée pour l’application d’après sa cathédrale idéale (article Cathédrale, fig. 18) et ses dessins de Notre-Dame de Paris, de Senlis, d’Amiens et de Reims. Affichée avec three.js (© les auteurs de three.js, licence MIT).	Modelita por la programeto laŭ lia ideala katedralo (artikolo Cathédrale, fig. 18) kaj laŭ liaj desegnaĵoj de Notre-Dame de Paris, de Senlis, de Amiens kaj de Reims. Montrata per three.js (© la aŭtoroj de three.js, permesilo MIT).
+EB Garamond, de Georg Duffner et Octavio Pardo (© The EB Garamond Project Authors), sous licence SIL Open Font License 1.1.	EB Garamond, de Georg Duffner kaj Octavio Pardo (© The EB Garamond Project Authors), laŭ la permesilo SIL Open Font License 1.1.
+Arkitekturo est un logiciel libre, sous licence GNU GPL version 3 : chacun peut l’étudier, le modifier et le redistribuer sous la même licence.	Arkitekturo estas libera programo laŭ la permesilo GNU GPL, versio 3: ĉiu rajtas studi, ŝanĝi kaj redisdoni ĝin laŭ la sama permesilo.
+L’application ne collecte rien et n’a pas accès à Internet. Si vous autorisez la position, elle sert seulement, sur le téléphone, à proposer les lieux proches : elle n’est ni enregistrée ni envoyée.	La programeto kolektas nenion kaj ne aliras Interreton. Se vi permesas uzi vian pozicion, ĝi servas nur por proponi, ene de la telefono, la proksimajn lokojn: ĝi estas nek konservata nek sendata.
+Le Dictionnaire sur Wikisource	La Vortaro ĉe Vikifontaro
+La licence CC BY-SA 4.0	La permesilo CC BY-SA 4.0
+Les dessins sur Wikimedia Commons	La desegnaĵoj ĉe Vikimedia Komunejo
+Wikidata	Vikidatumoj
+Le code sur GitHub	La kodo ĉe GitHub
+La licence GNU GPL v3	La permesilo GNU GPL v3
+Comme le téléphone	Kiel la telefono
+Clair	Hela
+Sombre	Malhela
+Sur papier	Sur papero
+Tels qu’ils ont été gravés et imprimés, sur un papier atténué.	Kiel oni gravuris kaj presis ilin, sur mildigita papero.
+À la craie	Krete
+Traits clairs sur fond sombre : plus reposant la nuit, mais ombres et lumières sont inversées.	Helaj linioj sur malhela fono: pli ripoziga nokte, sed ombroj kaj lumoj inversiĝas.
+Chercher dans l’article	Serĉi en la artikolo
+Tome %s	Volumo %s
+Articles cités	Cititaj artikoloj
+Note %d. 	Noto %d. 
+gravé par %s	gravurita de %s
+Fermer la recherche	Fermi la serĉon
+Précédent	Antaŭa
+Suivant	Sekva
+Note %d	Noto %d
+Près de la fig. %s	Apud fig. %s
+Début de l’article	Komenco de la artikolo
+Dessin à venir	Desegnaĵo venonta
+Dans le texte	En la teksto
+Accueil	Hejmo
+Où regarder	Kien rigardi
+Articles	Artikoloj
+Lieux	Lokoj
+En 3D	3D
+Chercher une ville, une église…	Serĉi urbon, preĝejon…
+Chercher dans les articles…	Serĉi en la artikoloj…
+Effacer	Forviŝi
+Aller à la lettre %s	Iri al la litero %s
+ pour « %s » →	 por «%s» →
+Aucun article	Neniu artikolo
+Aucun lieu	Neniu loko
+d’après Viollet-le-Duc	laŭ Viollet-le-Duc
+Toucher le dessin	Tuŝi la desegnaĵon
+L’église, partie par partie	La preĝejo, parto post parto
+Toucher un point du dessin pour voir cette partie de l’église.	Tuŝi punkton de la desegnaĵo por vidi tiun parton de la preĝejo.
+Voir	Vidi
+Et aussi	Kaj ankaŭ
+%d noms	%d nomoj
+Toucher un point du dessin pour en voir le nom, puis lire ce qu’en dit Viollet-le-Duc.	Tuŝi punkton de la desegnaĵo por vidi ĝian nomon, poste legi, kion Viollet-le-Duc diras pri ĝi.
+Lire	Legi
+Lire « %s »	Legi «%s»
+Toucher un point du dessin pour voir cette partie de l’église et ce qu’il en dit.	Tuŝi punkton de la desegnaĵo por vidi tiun parton de la preĝejo kaj kion li diras pri ĝi.
+Le dessin	La desegnaĵo
+, en %s	, ĉe %s
+Dessin entier	Tuta desegnaĵo
+Fermer	Fermi
+Cette lettre n’est pas encore placée sur le dessin.	Tiu litero ankoraŭ ne estas lokita sur la desegnaĵo.
+Pincer pour agrandir ; toucher une lettre pour la retrouver dans le texte.	Pinĉi por pligrandigi; tuŝi literon por retrovi ĝin en la teksto.
+Pincer pour agrandir.	Pinĉi por pligrandigi.
+Autour de moi	Ĉirkaŭ mi
+Sans l’accès à la position, chercher le lieu par son nom.	Sen aliro al la pozicio, serĉi la lokon laŭ ĝia nomo.
+Position introuvable pour le moment (localisation désactivée ?).	Pozicio momente netrovebla (ĉu la lokado estas malŝaltita?).
+La position sert seulement à trier les lieux par distance ; elle ne quitte pas le téléphone.	La pozicio servas nur por ordigi la lokojn laŭ distanco; ĝi ne forlasas la telefonon.
+Recherche de la position…	Serĉado de la pozicio…
+Aussi écrit : 	Ankaŭ skribita: 
+Tout %s	Tuta %s
+Lire les %d autres passages	Legi la %d aliajn pasaĵojn
+Pour comprendre	Por kompreni
+Les articles qui en parlent le plus	La artikoloj, kiuj plej parolas pri ĝi
+Aux alentours	Ĉirkaŭe
+Les lieux qu’il nomme, par distance	La lokoj, kiujn li nomas, laŭ distanco
+1 passage	1 pasaĵo
+%d passages	%d pasaĵoj
+1 article	1 artikolo
+%d articles	%d artikoloj
+1 dessin	1 desegnaĵo
+%d dessins	%d desegnaĵoj
+1 lieu	1 loko
+%d lieux	%d lokoj
+1 mention	1 mencio
+%d mentions	%d mencioj
+Note. 	Noto. 
+Autres articles	Aliaj artikoloj
+La vue en 3D n’a pas pu se charger (pas de connexion ?).	La 3D-vido ne povis ŝargiĝi (ĉu mankas konekto?).
+La vue en 3D n’a pas pu s’ouvrir sur cet appareil.	La 3D-vido ne povis malfermiĝi en ĉi tiu aparato.
+Faire glisser pour regarder autour, toucher le sol pour y aller, toucher un point bleu pour lire son nom.	Treni por ĉirkaŭrigardi, tuŝi la plankon por iri tien, tuŝi bluan punkton por legi ĝian nomon.
+Faire glisser pour tourner, pincer pour zoomer, toucher un point bleu pour lire son nom.	Treni por turni, pinĉi por pligrandigi, tuŝi bluan punkton por legi ĝian nomon.
+Couper	Tranĉi
+Sortir	Eliri
+Parties	Partoj
+Recentrer	Recentrigi
+Entrer	Eniri
+Noms	Nomoj
+Chargement de la vue en 3D…	Ŝargado de la 3D-vido…
+Cathédrale en trois dimensions	Katedralo en tri dimensioj
+Partie choisie	Elektita parto
+Entrée	Enirejo
+Croisée	Krucejo
+Demi-élévation de la façade et demi-coupe sur la nef	Duona fasado kaj duona sekco tra la navo
+Abaque	Abako
+Abat-sons	Sonresendiloj
+Abside	Absido
+Ange	Anĝelo
+Anges	Anĝeloj
+Animal	Besto
+Aqueduc à claire-voie	Travidebla akvokondukilo
+Arbalétrier	Dekliva ĉeftrabo
+Arc de décharge	Malŝarĝa arko
+Arc ogive	Diagonala arko
+Arc-boutant	Apogarko
+Arc-boutant inférieur	Malsupra apogarko
+Arc-doubleau	Laŭlarĝa arko
+Arcade	Arkado
+Arcades jumelles	Ĝemelaj arkadoj
+Arcature	Arketaro
+Arcature ajourée	Travidebla arketaro
+Arcature externe	Ekstera arketaro
+Archivolte	Arkrando
+Arcs-boutants	Apogarkoj
+Arcs-boutants et contreforts	Apogarkoj kaj apogpilastroj
+Ardoises	Ardezoj
+Astragale	Astragalo
+Autel	Altaro
+Autels et mobilier	Altaroj kaj mebloj
+Bague	Ringo
+Bahut	Malalta muro
+Baie d’entrée	Enira malfermaĵo
+Balustrade	Balustrado
+Balustrades	Balustradoj
+Bas-côté	Flanknavo
+Bas-côtés	Flanknavoj
+Base	Bazo
+Berceau ogival	Pintarka barelvolbo
+Chapelle	Kapelo
+Chapelles	Kapeloj
+Chapiteau	Kapitelo
+Chapiteaux	Kapiteloj
+Charpente	Trabaro
+Charpente et toiture	Trabaro kaj tegmento
+Chevet	Orienta fino
+Chéneau	Tegmentkanalo
+Chœur	Ĥorejo
+Chœur et abside	Ĥorejo kaj absido
+Cimetière	Tombejo
+Clef	Fermŝtono
+Clocher	Sonorilturo
+Clocher de la croisée	Sonorilturo de la krucejo
+Clochers et flèches	Sonorilturoj kaj turpintoj
+Cloître	Klostro
+Cloître et bâtiments	Klostro kaj konstruaĵoj
+Clôture du chœur	Ĥorbarilo
+Colonne	Kolono
+Colonne engagée	Murkolono
+Colonne monolithe	Unuŝtona kolono
+Colonnette	Koloneto
+Colonnettes	Kolonetoj
+Comble	Tegmento
+Comble du bas-côté	Tegmento de la flanknavo
+Contre-fort	Apogpilastro
+Contrefort	Apogpilastro
+Contreforts	Apogpilastroj
+Corbeille	Korbo
+Corniche	Kornico
+Courbe	Kurba trabo
+Couronnement de la Vierge	Kronado de la Virgulino
+Couverture	Tegmentkovraĵo
+Crochet	Hokfolio
+Crochets	Hokfolioj
+Croix	Kruco
+Croupe	Finflanka deklivo
+Crête	Krestornamo
+Crêtes	Krestornamoj
+Dais	Baldakeno
+Dallage	Ŝtonpavimo
+Damnés	Kondamnitoj
+David	Davido
+Entrait	Ligtrabo
+Entrait retroussé	Levita ligtrabo
+Escalier	Ŝtuparo
+Façade	Fasado
+Façade et portails	Fasado kaj pordegoj
+Faîtage	Tegmentopinto
+Fenêtre	Fenestro
+Fenêtre de la tribune	Fenestro de la tribuno
+Fenêtre du bas-côté	Fenestro de la flanknavo
+Fenêtre haute	Supra fenestro
+Fenêtres	Fenestroj
+Fenêtres et roses	Fenestroj kaj rozfenestroj
+Feuillages	Foliornamoj
+Fleuron	Florornamo
+Flèche	Turpinto
+Flèches	Turpintoj
+Fonts baptismaux	Baptujo
+Formeret	Murarko
+Galerie des rois	Galerio de la reĝoj
+Galerie, en coupe	Galerio, sekce
+Gargouille	Gargojlo
+Gargouilles	Gargojloj
+Griffe	Ungego
+Gâble	Ornamgablo
+Gâbles	Ornamgabloj
+Isaïe	Jesaja
+Jubé	Ĥorponto
+Jérémie	Jeremia
+La Vierge	La Virgulino
+La Vierge en majesté	La Virgulino en majesto
+La base d’une colonne et sa griffe	La bazo de kolono kaj ĝia ungego
+La façade	La fasado
+La flèche	La turpinto
+La galerie des rois	La galerio de la reĝoj
+La naissance des arcs d’une voûte	La ekiro de la arkoj de volbo
+La nef	La navo
+La nef : l’extérieur	La navo: ekstere
+La nef : l’intérieur	La navo: interne
+La nef d’une église de village, à charpente apparente	La navo de vilaĝa preĝejo, kun videbla trabaro
+La nef en coupe	La navo, sekce
+La reine de Saba	La reĝino de Ŝeba
+La rose du croisillon nord	La rozfenestro de la norda transeptobrako
+La rose du croisillon sud	La rozfenestro de la suda transeptobrako
+La rose d’un transept	La rozfenestro de transepto
+La toiture	La tegmento
+Lapidation de saint Étienne	Ŝtonmortigo de sankta Stefano
+Larmier	Gutkornico
+Le Christ	Kristo
+Le Christ juge	Kristo juĝanta
+Le beffroi	La sonorila trabaro
+Le chapiteau d’un gros pilier	La kapitelo de dika piliero
+Le chœur et le chevet	La ĥorejo kaj la orienta fino
+Le chœur et l’abside	La ĥorejo kaj la absido
+Le clocher de la croisée	La sonorilturo de la krucejo
+Le croisillon nord	La norda transeptobrako
+Le croisillon sud	La suda transeptobrako
+Le plan d’une église de moyenne grandeur au Xe siècle	La plano de mezgranda preĝejo de la X-a jarcento
+Le transept	La transepto
+Les arcs-boutants	La apogarkoj
+Les arcs-boutants du chœur	La apogarkoj de la ĥorejo
+Les bas-côtés	La flanknavoj
+Les chapelles	La kapeloj
+Les flèches	La turpintoj
+Les murs de la nef	La muroj de la navo
+Les portails	La pordegoj
+Les tours	La turoj
+Les voûtes au début du XIIIe siècle, en coupe	La volboj komence de la XIII-a jarcento, sekce
+Lien	Ligilo
+Linteau	Supra sojlo
+Lit	Kuŝfaco
+Lucarne	Luko
+L’intérieur	La interno
+L’ossature d’une voûte en arcs d’ogive	La skeleto de volbo el diagonalaj arkoj
+L’édifice entier	La tuta konstruaĵo
+L’étage de la rose	La etaĝo de la rozfenestro
+Maîtresse clef	Ĉefa fermŝtono
+Meneau	Dividkolono
+Mort de la Vierge	Morto de la Virgulino
+Moïse	Moseo
+Mur de clôture des chapelles	Fermomuro de la kapeloj
+Murs et corniches	Muroj kaj kornicoj
+Naissance	Arkekiro
+Narthex	Antaŭnavo
+Nef	Navo
+Nef et élévation	Navo kaj alteco
+Pignon	Gablo
+Pile du transsept	Piliero de la transepto
+Pile intermédiaire	Meza piliero
+Pile, en plan	Piliero, laŭ plano
+Pilier	Piliero
+Piliers	Pilieroj
+Piliers et chapiteaux	Pilieroj kaj kapiteloj
+Pinacle	Pinaklo
+Pinacles	Pinakloj
+Plinthe carrée	Kvadrata soklo
+Poinçon	Meza fosto
+Portail	Pordego
+Portails	Pordegoj
+Porte	Pordo
+Poteau	Fosto
+Profil	Profilo
+Prophètes et rois	Profetoj kaj reĝoj
+Pyramide à jour	Travidebla piramido
+Rayons	Radioj
+Redents	Pintdentoj
+Rose	Rozfenestro
+Roses	Rozfenestroj
+Résurrection des morts	Releviĝo de la mortintoj
+Sacristie	Sakristio
+Saint André	Sankta Andreo
+Saint Barthélemy	Sankta Bartolomeo
+Saint Denis	Sankta Dionizo
+Saint Jacques	Sankta Jakobo
+Saint Jean	Sankta Johano
+Saint Jean-Baptiste	Sankta Johano la Baptisto
+Saint Laurent	Sankta Laŭrenco
+Saint Marcel	Sankta Marcelo
+Saint Martin	Sankta Martino
+Saint Michel	Sankta Mikaelo
+Saint Nicolas	Sankta Nikolao
+Saint Paul	Sankta Paŭlo
+Saint Philippe	Sankta Filipo
+Saint Pierre	Sankta Petro
+Saint Thomas	Sankta Tomaso
+Saint Vincent	Sankta Vincento
+Saint Étienne	Sankta Stefano
+Sainte Agnès	Sankta Agneso
+Sainte Barbe	Sankta Barbara
+Sainte Catherine	Sankta Katarino
+Sainte Geneviève	Sankta Genoveva
+Sainte Marguerite	Sankta Margareta
+Salomon	Salomono
+Sculpture	Skulptaĵo
+Sculpture et images	Skulptaĵoj kaj bildoj
+Seconde volée	Dua etapo
+Siège de l’évêque	Seĝo de la episkopo
+Socle	Soklo
+Sommier	Arkekira ŝtono
+Sommiers	Arkekiraj ŝtonoj
+Soubassement	Murbazo
+Stalles	Ĥorseĝoj
+Statue	Statuo
+Statue de roi	Statuo de reĝo
+Statues	Statuoj
+Tabernacle	Hostiuja ŝranketo
+Toitures	Tegmentoj
+Tore inférieur	Malsupra toro
+Tore supérieur	Supra toro
+Tour	Turo
+Tourelle	Tureto
+Tourelle de l’escalier	Ŝtupara tureto
+Tours	Turoj
+Transept	Transepto
+Transsept	Transepto
+Triforium	Supra galerio
+Trumeau	Mezkolono
+Tympan	Timpano
+Tympans	Timpanoj
+Un chœur, en coupe sur sa longueur	Ĥorejo, laŭlonge sekce
+Un clocher	Sonorilturo
+Un clocher central du début du XIIe siècle	Centra sonorilturo de la komenco de la XII-a jarcento
+Un pinacle, sur les chapelles de la nef	Pinaklo, super la kapeloj de la navo
+Un porche de bois du XVIe siècle	Ligna portiko de la XVI-a jarcento
+Un porche surmonté d’une tour, en coupe	Portiko kun turo super ĝi, sekce
+Un portail	Pordego
+Une abside du Midi, sans bas-côtés	Sudfranca absido, sen flanknavoj
+Une chapelle absidale : l’extérieur	Absida kapelo: ekstere
+Une chapelle absidale : l’intérieur	Absida kapelo: interne
+Une charpente apparente	Videbla trabaro
+Une fenêtre de chapelle, vue de l’intérieur	Fenestro de kapelo, vidata de interne
+Une nef du début du XIIe siècle, vers l’entrée	Navo de la komenco de la XII-a jarcento, al la enirejo
+Une nef voûtée en berceau ogival	Navo kun pintarka barelvolbo
+Une travée de nef, vue de l’intérieur	Navinterspaco, vidata de interne
+Une église	Preĝejo
+Une église de la fin du XIIe siècle, en coupe	Preĝejo de la fino de la XII-a jarcento, sekce
+Verrière	Kolora fenestro
+Vertus et vices	Virtoj kaj malvirtoj
+Voussures	Pordegarkoj
+Voûte	Volbo
+Voûte d’arête	Krucvolbo
+Voûtes	Volboj
+Zodiaque	Zodiako
+Ébrasement	Oblikva flanko
+Écoinçon ajouré	Travidebla interarkaĵo
+Écoinçon aveugle	Blinda interarkaĵo
+Élus	Elektitoj
+Épi	Pintornamo
+Étage du beffroi	Etaĝo de la sonoriloj
+Œil	Okulfenestro
+Texte original	Originala teksto
