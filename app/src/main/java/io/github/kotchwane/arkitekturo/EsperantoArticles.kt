@@ -15,8 +15,9 @@ class Original(val blocks: Map<Int, List<Sentence>>, val notes: Map<Int, List<Se
 }
 
 /**
- * The articles translated into Esperanto: assets/eo/articles/<id>.json, built by pipeline/eo_article.py from the
- * reviewed translation (pipeline/eo/). In Esperanto, such an article shows translated; the others stay French.
+ * The articles translated into Esperanto (all of them): assets/eo/articles/<id>.json, built by pipeline/eo_article.py
+ * from the reviewed translation (pipeline/eo/). In Esperanto, such an article shows translated, and a long press on
+ * a sentence shows his French ([Original]); an article without one would stay French.
  */
 object Esperanto {
     private var ids: Set<Int> = emptySet()
@@ -39,11 +40,8 @@ object Esperanto {
             val a = m.getJSONArray(k)
             k.toInt() to List(a.length()) { i -> a.getJSONArray(i).let { Sentence(it.getInt(0), it.getInt(1), it.getString(2)) } }
         }
-        // its title: the headword that opens the translation (KATEDRALO → Katedralo)
-        val head = blocks.firstNotNullOfOrNull { b -> when (b) { is Block.Paragraph -> b.spans; is Block.Heading -> b.spans; else -> null } }
-            ?.firstOrNull { it.bold }?.text?.trim()?.trimEnd('.')?.takeIf { it.isNotBlank() }
+        // its title: already the Esperanto one, from the dictionary read in Esperanto (eo.db)
         return article.copy(
-            title = head?.lowercase()?.replaceFirstChar { it.uppercase() } ?: article.title,
             blocks = blocks, notes = Dictionary.parseNotes(o.getJSONArray("notes")),
             original = Original(sentences(fr.getJSONObject("blocks")), sentences(fr.getJSONObject("notes"))),
         )

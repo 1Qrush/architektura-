@@ -91,17 +91,20 @@ fun IndexScreen(
     var tab by rememberSaveable { mutableIntStateOf(2) }
     var hits by remember { mutableStateOf<List<Hit>?>(null) }
     var placeHits by remember { mutableStateOf<List<PlaceHit>?>(null) }
-    LaunchedEffect(query) {
+    // in the language chosen: the Esperanto titles and text in Esperanto
+    val eo = Lang.eo
+    LaunchedEffect(query, eo) {
         if (query.isBlank()) { hits = null; placeHits = null; return@LaunchedEffect }
         delay(150)
-        val (p, a) = withContext(Dispatchers.IO) { dictionary.searchPlaces(query) to dictionary.search(query) }
+        val (p, a) = withContext(Dispatchers.IO) { dictionary.searchPlaces(query) to dictionary.search(query, eo = eo) }
         placeHits = p; hits = a
     }
     val listState = rememberLazyListState()
     // New results start at the top. (They have keys of their own: with the articles' keys, the list kept the article
     // the reader had jumped to in place, and jumped about among the results at each letter typed.)
     LaunchedEffect(hits, placeHits) { if (query.isNotBlank()) listState.scrollToItem(1) }
-    val byLetter = remember(entries) { entries.groupBy { Dictionary.fold(it.title).first().uppercaseChar() } }
+    // in Esperanto, the letters of the Esperanto alphabet (Ĉ after C), given with each entry
+    val byLetter = remember(entries) { entries.groupBy { it.group ?: Dictionary.fold(it.title).first().uppercaseChar() } }
     val placesByLetter = remember(places) { places.groupBy { Dictionary.fold(it.name).first().uppercaseChar() } }
     val scope = rememberCoroutineScope()
     // the bar's height: a jump to a letter puts its first line just under it, not behind it

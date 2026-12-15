@@ -198,7 +198,7 @@ private fun LangChoice() {
     val context = LocalContext.current
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
         Text(tr("Langue"), fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
-        Text(tr("Les articles restent en français."), fontFamily = Garamond, fontSize = 16.sp, lineHeight = 21.sp,
+        Text(tr("Les articles sont traduits en espéranto ; un appui long sur une phrase montre l’original."), fontFamily = Garamond, fontSize = 16.sp, lineHeight = 21.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
         listOf(false to "Français", true to "Esperanto").forEach { (eo, label) ->
             Row(

@@ -209,12 +209,19 @@ figcaption { display: flex; justify-content: space-between; gap: 8px; padding: 8
 
 <script>
 // The app's language (?lang=eo, chosen in the app's À propos): the page's own words in Esperanto, asked of the app,
-// which reads them in its assets/eo.tsv. His article titles stay French; a word missing there stays French too.
+// which reads them in its assets/eo.tsv; a word missing there stays French. His articles are named here by their
+// French titles (what the app opens), shown by their Esperanto titles, asked of the app too (titleEo).
 const EO = /[?&]lang=eo\b/.test(location.search), trCache = new Map();
 function trEo(fr) {
   if (!EO || !fr || !window.Arkitekturo || !window.Arkitekturo.tr) return fr;
   let s = trCache.get(fr);
   if (s === undefined) { s = window.Arkitekturo.tr(fr) || fr; trCache.set(fr, s); }
+  return s;
+}
+function titleEo(fr) {
+  if (!EO || !fr || !window.Arkitekturo || !window.Arkitekturo.title) return fr;
+  let s = trCache.get("\u0001" + fr);
+  if (s === undefined) { s = window.Arkitekturo.title(fr) || fr; trCache.set("\u0001" + fr, s); }
   return s;
 }
 // the words written in the page itself: buttons, hint, status, labels for screen readers
@@ -313,7 +320,7 @@ function select(key) {
   const chip = (t, cls) => { const li = document.createElement("li"), b = document.createElement("button");
     b.type = "button"; b.textContent = t; if (cls) b.className = cls; li.append(b); ul.append(li); return b; };
   // APP BRIDGE: in the app, an article chip opens that article (window.Arkitekturo is the app's interface).
-  const article = t => chip(t).addEventListener("click", () => { if (window.Arkitekturo) window.Arkitekturo.article(t); });
+  const article = t => chip(titleEo(t)).addEventListener("click", () => { if (window.Arkitekturo) window.Arkitekturo.article(t); });
   list.forEach(article);   // one row, scrolled sideways: the panel stays low
   ul.scrollLeft = 0;
   panel.dataset.open = "true";
@@ -3433,7 +3440,7 @@ function init() {
     meta.textContent = intro || ""; meta.classList.toggle("intro", !!intro);
     ul.replaceChildren();
     const li = document.createElement("li"), b = document.createElement("button");
-    b.type = "button"; b.className = "go"; b.textContent = trEo("Lire « %s »").replace("%s", o.a.split(".")[0]);
+    b.type = "button"; b.className = "go"; b.textContent = trEo("Lire « %s »").replace("%s", titleEo(o.a).split(".")[0]);
     b.addEventListener("click", () => { if (window.Arkitekturo) window.Arkitekturo.article(o.a); });
     li.append(b); ul.append(li);
     panel.dataset.open = "true";

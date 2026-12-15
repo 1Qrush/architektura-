@@ -61,10 +61,12 @@ private fun App() {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
     }
-    val entries by produceState(emptyList<Entry>(), d) { value = withContext(Dispatchers.IO) { d.entries() } }
+    // in the language chosen (titles, order, captions…): read again when it changes
+    val eo = Lang.eo
+    val entries by produceState(emptyList<Entry>(), d, eo) { value = withContext(Dispatchers.IO) { d.entries(eo) } }
     val places by produceState(emptyList<PlaceEntry>(), d) { value = withContext(Dispatchers.IO) { d.places() } }
     val parts by produceState(emptyList<PartEntry>(), d) { value = withContext(Dispatchers.IO) { d.parts() } }
-    val labelled by produceState(emptyList<LabelledFigure>(), d) { value = withContext(Dispatchers.IO) { d.labelledFigures() } }
+    val labelled by produceState(emptyList<LabelledFigure>(), d, eo) { value = withContext(Dispatchers.IO) { d.labelledFigures(eo) } }
     val partsMap by produceState<PartsMap?>(null, d, parts) { value = if (parts.isEmpty()) null else withContext(Dispatchers.IO) { d.partsMap(parts) } }
     val partOf by produceState(emptyMap<Int, Pair<Int, Int>>(), d) { value = withContext(Dispatchers.IO) { d.articleParts() } }
     val partCache = remember { HashMap<Int, List<PartArticle>>() }
@@ -81,12 +83,14 @@ private fun App() {
     val open: (Int) -> Unit = { stack.add(Screen.Read(it)) }
     val openPlace: (Int) -> Unit = { stack.add(Screen.Place(it)) }
 
-    val byTitle = rememberUpdatedState(remember(entries) { entries.associate { it.title to it.id } })
+    // the 3D page names the articles by their French titles
+    val byTitle = rememberUpdatedState(remember(d) { d.idsByFrenchTitle() })
     // The generic church's page, made once and kept, so the 3D model is not rebuilt on coming back to it.
     var church by remember { mutableStateOf<android.webkit.WebView?>(null) }
     val churchView: () -> android.webkit.WebView = {
         church ?: churchWebView(context, onArticle = { t -> byTitle.value[t]?.let { open(it) } },
-            introOf = { t -> byTitle.value[t]?.let { d.intro(it) } }, onGone = { church = null }).also { church = it }
+            introOf = { t -> byTitle.value[t]?.let { d.intro(it) } }, titleOf = { t -> if (Lang.eo) d.esperantoTitle(t) else null },
+            onGone = { church = null }).also { church = it }
     }
     // Made in the background once the home screen is up, so that the 3D tab opens at once: starting a web view,
     // reading three.js and building the model take several seconds on a phone. It is given the screen's size so
@@ -140,9 +144,10 @@ private fun App() {
                 onFigure = { b, f -> stack.add(Screen.PlaceFigure(p.entry.id, b, f)) }, onText = inText, onArticle = open, onPlace = openPlace)
         }
         is Screen.Part -> parts.firstOrNull { it.id == top.part }?.let { part ->
-            var list by remember(part.id) { mutableStateOf(partCache[part.id]) }
-            LaunchedEffect(part.id) {
-                if (list == null) list = withContext(Dispatchers.IO) { d.partArticles(part.id) }.also { partCache[part.id] = it }
+            val key = if (eo) -part.id else part.id
+            var list by remember(key) { mutableStateOf(partCache[key]) }
+            LaunchedEffect(key) {
+                if (list == null) list = withContext(Dispatchers.IO) { d.partArticles(part.id, eo) }.also { partCache[key] = it }
             }
             PartScreen(part, list, onBack = back, onArticle = open, onFigure = { a, f -> stack.add(Screen.Figure(a, f)) }, onText = inText)
         }
@@ -174,7 +179,7 @@ private fun WithArticle(
     var loaded by remember(key) { mutableStateOf(cache[key]) }
     LaunchedEffect(key) {
         if (loaded == null) loaded = withContext(Dispatchers.IO) {
-            val a = d.article(id)
+            val a = d.article(id, eo)
             if (eo) (Esperanto.article(context, a) ?: a) to emptyList() else a to d.textMentions(id)
         }.also { cache[key] = it }
     }
@@ -185,9 +190,12 @@ private fun WithArticle(
 
 @Composable
 private fun WithPlace(d: Dictionary, cache: HashMap<Int, Place>, id: Int, content: @Composable (Place) -> Unit) {
-    var place by remember(id) { mutableStateOf(cache[id]) }
-    LaunchedEffect(id) {
-        if (place == null) place = withContext(Dispatchers.IO) { d.place(id) }.also { cache[id] = it }
+    // kept apart in Esperanto (negative key): its articles' titles, captions and sentences are in Esperanto
+    val eo = Lang.eo
+    val key = if (eo) -id else id
+    var place by remember(key) { mutableStateOf(cache[key]) }
+    LaunchedEffect(key) {
+        if (place == null) place = withContext(Dispatchers.IO) { d.place(id, eo) }.also { cache[key] = it }
     }
     val p = place
     if (p == null) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding())

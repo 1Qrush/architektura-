@@ -1,6 +1,7 @@
 # Esperanto of the app's own words (Lang.kt): the French exactly as the code or the data writes it, a tab, its
-# Esperanto. Read by the app at start, and by the 3D page through the app. His articles, captions and notes, the
-# titles of the articles and the names of places and buildings are not here: they stay French.
+# Esperanto. Read by the app at start, and by the 3D page through the app. His articles, their titles, captions and
+# openings are not here: they come from the translation (assets/eo/articles, eo.db). The names of places and
+# buildings stay French.
 # Written after the esperanto skill (Piron's La bona lingvo; every root in Reta Vortaro, the Bona lingvo advice
 # followed). %s and %d are filled by the app. Lines starting with # are comments.
 À propos	Pri Arkitekturo
@@ -11,7 +12,7 @@ Arkitekturo est un logiciel libre, gratuit, sans publicité, sans traçage, que 
 Masquer la licence	Kaŝi la permesilon
 Lire la licence ›	Legi la permesilon ›
 Langue	Lingvo
-Les articles restent en français.	La artikoloj restas en la franca.
+Les articles sont traduits en espéranto ; un appui long sur une phrase montre l’original.	La artikoloj estas esperantigitaj; frazo longe premita montras sian originalan tekston.
 Thème	Aspekto
 En mode sombre	En malhela reĝimo
 En mode sombre, afficher les dessins :	En malhela reĝimo, montri la desegnaĵojn:

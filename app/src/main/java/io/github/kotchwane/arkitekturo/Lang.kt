@@ -6,8 +6,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
- * The app's language: French (as written) or Esperanto, chosen in À propos. Only the app's own words change: his
- * articles, captions and notes, the titles of the articles, and the names of places and buildings stay French.
+ * The app's language: French (as written) or Esperanto, chosen in À propos. In Esperanto, everything is in Esperanto
+ * but the names of places and buildings, the figure numbers and the titles of the books he cites: the app's own words
+ * (here), and his articles, their titles, captions, openings and the places' sentences, from the translation
+ * ([Esperanto], and eo.db read by [Dictionary]).
  *
  * The translations are in assets/eo.tsv, one line per French text: the French exactly as the code or the data
  * writes it, a tab, its Esperanto. A text missing there shows in French ([missing] lists them, for the tests).
