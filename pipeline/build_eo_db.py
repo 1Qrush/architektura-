@@ -116,6 +116,21 @@ def cut(t, at=None, width=WIDTH):
     return ("…" if a > 0 else "") + t[a:b].strip(" ,;:") + ("…" if b < len(t) else "")
 
 
+def by_fragments(parts, blocks, i, core):
+    """A caption shortened with "…" between its pieces ("Nous donnons (21) une vue…;… et (22) une vue…"): each piece
+    found in blocks[i] or the paragraph before, and for each paragraph the whole range from its first piece to its
+    last, so the Esperanto is the sentences they were cut from."""
+    prev = next((k for k in range(i - 1, -1, -1) if blocks[k].get("t") == "p"), None)
+    found = {}
+    for f in (x.strip(" ,;:.") for x in core.split("…")):
+        if len(f) < 4: continue
+        for k in (i, prev):
+            r = parts[("p", k)].find_nonote(f) if k is not None and ("p", k) in parts else None
+            if r: found.setdefault(k, []).append(r); break
+        else: return []
+    return [(k, (min(r[0] for r in rs), max(r[1] for r in rs))) for k, rs in sorted(found.items())]
+
+
 def eo_caption(parts, blocks, i, fr_caption, figure):
     """The Esperanto of his caption, a sentence of blocks[i] (maybe after the end of the paragraph before)."""
     core = fr_caption.strip().strip("…").strip()
@@ -128,6 +143,7 @@ def eo_caption(parts, blocks, i, fr_caption, figure):
             for m in re.finditer(" ", core):
                 ra = parts[("p", prev)].find_nonote(core[:m.start()]); rb = parts[("p", i)].find_nonote(core[m.end():])
                 if ra and rb: pieces = [(prev, ra), (i, rb)]; break
+    if not pieces: pieces = by_fragments(parts, blocks, i, core)
     if not pieces: return None
     out, at = [], None
     for k, (a, b) in pieces:
@@ -276,7 +292,7 @@ def main(out="app/src/main/assets/eo.db"):
             if b.get("t") == "fig" and b.get("n") in c and fi in caps and c[b["n"]][1] == caps[fi]:
                 e = eo_caption(parts, blocks, c[b["n"]][0], caps[fi], fi)
                 if e: db.execute("INSERT OR IGNORE INTO captions VALUES (?,?)", (fi, e)); stats["captions"] += 1
-                else: stats["captions_missed"] += 1
+                else: stats["captions_missed"] += 1; print("MISSED", aid, fr_title[aid], b["n"], fi, caps[fi][:200], sep="\t", file=sys.stderr)
         for m_id, _, part, idx, s, e in mentions.get(aid, []):
             p = parts.get(("p" if part == 0 else "n", idx))
             if not p: stats["mentions_missed"] += 1; continue
