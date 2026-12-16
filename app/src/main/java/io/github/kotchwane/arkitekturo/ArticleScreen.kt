@@ -125,7 +125,7 @@ fun ArticleScreen(
     val noteTops = remember(article.id) { HashMap<Int, Float>() }
     var flash by remember(article.id) { mutableStateOf<LetterAt?>(null) }
     // how strongly it is marked: full, then fading out (the letter filled with the accent, its line tinted);
-    // and a ring closing in on it twice, as the rings on the drawings, so that the eye finds it
+    // and a ring closing in on it once, as the rings on the drawings, so that the eye finds it
     val flashA = remember(article.id) { androidx.compose.animation.core.Animatable(0f) }
     val ringA = remember(article.id) { androidx.compose.animation.core.Animatable(1f) }
     val figBlock = remember(article, focus) { if (focus?.part == 2) article.blocks.indexOfFirst { it is Block.Figure && it.id == focus.index } else -1 }
@@ -159,7 +159,7 @@ fun ArticleScreen(
         }
         if (mark) {
             flash = m; flashA.snapTo(1f)
-            repeat(2) { ringA.snapTo(0f); ringA.animateTo(1f, androidx.compose.animation.core.tween(650, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+            ringA.snapTo(0f); ringA.animateTo(1f, androidx.compose.animation.core.tween(650, easing = androidx.compose.animation.core.FastOutSlowInEasing))
             delay(1800)
             if (flash == m) { flashA.animateTo(0f, androidx.compose.animation.core.tween(800)); if (flash == m) flash = null }
         }
