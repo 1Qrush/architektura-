@@ -235,13 +235,17 @@ def build(title, src, out):
         eo_spans, seg, at = [], [], 0
         text = "".join(d["eo"])
         plain = lambda m: "".join(s["x"] for s in from_markup(m)) if m else ""
-        # his sentence as shown on a long press: without the note calls, which would stick to the words
-        french = lambda m: "".join(s["x"] for s in from_markup(m) if "n" not in s).strip()
+        # his sentence as shown on a long press, without the note calls (which would stick to the words): kept as
+        # its range in his paragraph's text without note calls, which the app has already, rather than a copy
+        french = lambda m: "".join(s["x"] for s in from_markup(m) if "n" not in s)
+        fpos = 0
         for fr_m, eo_m in zip(d["fr"], d["eo"]):
-            n = len(plain(eo_m))
-            if eo_m == "" and seg: seg[-1][2] += " " + french(fr_m)
-            else: seg.append([at, at + n, french(fr_m)])
-            at += n
+            n, f = len(plain(eo_m)), french(fr_m)
+            fa, fb = fpos + len(f) - len(f.lstrip()), fpos + len(f.rstrip())
+            if eo_m == "" and seg: seg[-1][3] = max(seg[-1][3], fb)
+            else: seg.append([at, at + n, fa, max(fa, fb)])
+            at += n; fpos += len(f)
+        if fpos != len("".join(s["x"] for s in spans if "n" not in s)): problems.append(f"{k}: the French sentences are not his paragraph")
         try: eo_spans = from_markup(text)
         except ValueError as e: problems.append(f"{k}: {e}"); return spans, []
         return eo_spans, seg

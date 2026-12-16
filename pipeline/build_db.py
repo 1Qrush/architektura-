@@ -6,7 +6,7 @@ Tables
   articles(id, slug, title, sort_key, vol, page, nfig, blocks, notes)   blocks/notes: JSON (see wikitext.py)
   figures(id, name, w, h)              the asset is figures/<id>.webp
   links(src, dst)                      article → article ("voy. ARC-BOUTANT")
-  search (FTS4, unicode61)             title and body; the tokenizer ignores case and accents
+  search (FTS4, unicode61, contentless) title and body, the index only (snippets: the app, from the articles); case and accents ignored
   meta(key, value)
   places(id, name, names, dept, lat, lon, nmention, nfig, fold)     towns; names: other spellings (JSON)
   buildings(id, place, name, kind, dedication, nmention, nfig, fold)
@@ -63,7 +63,7 @@ def main(src, info_path, places_path, out):
                               page INTEGER, nfig INTEGER, blocks TEXT, notes TEXT);
         CREATE TABLE figures(id INTEGER PRIMARY KEY, name TEXT UNIQUE, w INTEGER, h INTEGER);
         CREATE TABLE links(src INTEGER, dst INTEGER, PRIMARY KEY(src, dst)) WITHOUT ROWID;
-        CREATE VIRTUAL TABLE search USING fts4(title, body, tokenize=unicode61);
+        CREATE VIRTUAL TABLE search USING fts4(title, body, content="", tokenize=unicode61);
         CREATE TABLE places(id INTEGER PRIMARY KEY, name TEXT, names TEXT, dept TEXT, lat REAL, lon REAL,
                             nmention INTEGER, nfig INTEGER, fold TEXT);
         CREATE TABLE buildings(id INTEGER PRIMARY KEY, place INTEGER, name TEXT, kind TEXT, dedication TEXT,

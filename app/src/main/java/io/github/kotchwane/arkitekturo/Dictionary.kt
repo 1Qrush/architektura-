@@ -22,8 +22,12 @@ data class Label(val x: Float, val y: Float, val name: String, val article: Int,
 /** [where]: the building it shows, "Cathédrale Notre-Dame de Paris" (null for his generic drawings) */
 data class LabelledFigure(val figure: Block.Figure, val article: Int, val articleTitle: String, val title: String, val group: String, val labels: List<Label>, val where: String? = null)
 
-/** A search result: [snippet] is null for a match on the title. */
-data class Hit(val id: Int, val title: String, val snippet: String?)
+/**
+ * A search result: [snippet] is null for a match on the title. A match in the text carries the words searched
+ * ([terms], the last one a prefix) and the language: its snippet is cut from the article when shown
+ * ([Dictionary.snippet]), as the search index keeps no copy of the text.
+ */
+data class Hit(val id: Int, val title: String, val snippet: String?, val terms: List<String>? = null, val eo: Boolean = false)
 
 /** A town or village Viollet-le-Duc speaks of; [distanceKm] is set in the "near me" list. */
 data class PlaceEntry(
@@ -211,11 +215,9 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
         val seen = titles.map { it.id }.toMutableSet()
         val text = try {
             db.rawQuery(
-                """SELECT a.id, a.title, snippet(search, '«', '»', '…', 1, 14)
-                   FROM search JOIN articles a ON a.id = search.docid
-                   WHERE search MATCH ? ORDER BY length(offsets(search)) DESC LIMIT ?""",
-                arrayOf(match, limit.toString())
-            ).use { c -> buildList { while (c.moveToNext()) if (seen.add(c.getInt(0))) add(Hit(c.getInt(0), c.getString(1), c.getString(2))) } }
+                "SELECT a.id, a.title, matchinfo(search, 'x') FROM search JOIN articles a ON a.id = search.docid WHERE search MATCH ?",
+                arrayOf(match)
+            ).use { c -> ranked(c, limit) }.filter { seen.add(it.first) }.map { (id, title) -> Hit(id, title, null, words) }
         } catch (e: android.database.sqlite.SQLiteException) {
             android.util.Log.w("Arkitekturo", "search failed: $match", e)
             emptyList()
@@ -243,16 +245,58 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
         ).use { c -> buildList { while (c.moveToNext()) if (seen.add(c.getInt(0))) add(Hit(c.getInt(0), title(c.getInt(0), c.getString(1), true), null)) } }
         val match = words.mapIndexed { i, w -> if (i == words.lastIndex) "body:$w*" else "body:$w" }.joinToString(" ")
         val text = try {
-            eoDb.rawQuery(
-                """SELECT docid, snippet(search, '«', '»', '…', 1, 14) FROM search
-                   WHERE search MATCH ? ORDER BY length(offsets(search)) DESC LIMIT ?""",
-                arrayOf(match, limit.toString())
-            ).use { c -> buildList { while (c.moveToNext()) if (seen.add(c.getInt(0))) add(Hit(c.getInt(0), eoTitles[c.getInt(0)]?.title ?: "", c.getString(1))) } }
+            eoDb.rawQuery("SELECT docid, '', matchinfo(search, 'x') FROM search WHERE search MATCH ?", arrayOf(match))
+                .use { c -> ranked(c, limit) }.filter { seen.add(it.first) }
+                .map { (id, _) -> Hit(id, eoTitles[id]?.title ?: "", null, words, eo = true) }
         } catch (e: android.database.sqlite.SQLiteException) {
             android.util.Log.w("Arkitekturo", "search failed: $match", e)
             emptyList()
         }
         return titles.take(20) + french + text
+    }
+
+    /**
+     * The rows (id, title, matchinfo 'x') of a text search, the most matches first, as many as [limit]. The index is
+     * contentless (it keeps no copy of the text: the articles have it), so it has matchinfo but no offsets or snippet.
+     * 'x' gives, for each phrase and column (title, body), three integers: the first is its matches in this row.
+     */
+    private fun ranked(c: android.database.Cursor, limit: Int): List<Pair<Int, String>> {
+        val rows = ArrayList<Triple<Int, String, Int>>()
+        while (c.moveToNext()) {
+            val b = java.nio.ByteBuffer.wrap(c.getBlob(2)).order(java.nio.ByteOrder.nativeOrder()).asIntBuffer()
+            var hits = 0
+            var i = 0
+            while (i + 2 < b.limit()) { hits += b.get(i); i += 3 }
+            rows.add(Triple(c.getInt(0), c.getString(1), hits))
+        }
+        return rows.sortedByDescending { it.third }.take(limit).map { it.first to it.second }
+    }
+
+    private val texts = object : LinkedHashMap<Pair<Boolean, Int>, String>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<Boolean, Int>, String>?) = size > 40
+    }
+
+    /** The text searched of an article (French, or Esperanto from its translation), as the index was given it. */
+    private fun searchedText(context: Context, id: Int, eo: Boolean): String? = synchronized(texts) { texts[eo to id] } ?: run {
+        val (blocks, notes) = if (eo) {
+            val o = runCatching { org.json.JSONObject(context.assets.open("eo/articles/$id.json").bufferedReader().use { it.readText() }) }.getOrNull() ?: return null
+            parseBlocks(o.getJSONArray("blocks")) to parseNotes(o.getJSONArray("notes"))
+        } else db.rawQuery("SELECT blocks, notes FROM articles WHERE id = ?", arrayOf(id.toString())).use { c ->
+            if (!c.moveToFirst()) return null
+            parseBlocks(JSONArray(c.getString(0))) to parseNotes(JSONArray(c.getString(1) ?: "[]"))
+        }
+        val t = buildString {
+            blocks.forEach { b -> spansOf(b)?.forEach { if (it.note == null) append(it.text) }; append('\n') }
+            notes.forEach { n -> append(n.joinToString(" ") { it.text }); append('\n') }
+        }
+        synchronized(texts) { texts[eo to id] = t }
+        t
+    }
+
+    /** The snippet of a match in the text: the words around the most of the words searched, marked with « ». Slow. */
+    fun snippet(context: Context, hit: Hit): String? {
+        val terms = hit.terms ?: return hit.snippet
+        return snippetOf(searchedText(context, hit.id, hit.eo) ?: return null, terms)
     }
 
     // ---- places ------------------------------------------------------------------------------------
@@ -496,6 +540,43 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
     private data class Six(val a: String, val b: Int, val c: Int, val d: String, val e: String, val f: String)
 
     companion object {
+        private fun spansOf(b: Block): List<Span>? = when (b) { is Block.Paragraph -> b.spans; is Block.Heading -> b.spans; else -> null }
+
+        /**
+         * As SQLite's snippet(search, '«', '»', '…', 1, 14): fourteen words of [text] around the most of [terms]
+         * (accents and case aside; the last term a prefix), the words found between « », "…" where it is cut.
+         */
+        internal fun snippetOf(text: String, terms: List<String>, size: Int = 14): String? {
+            val keys = terms.map { fold(it) }
+            val words = Regex("[\\p{L}\\p{N}]+").findAll(text).toList()
+            if (words.isEmpty()) return null
+            val hit = IntArray(words.size) { i ->
+                val w = fold(words[i].value)
+                keys.indices.firstOrNull { k -> if (k == keys.lastIndex) w.startsWith(keys[k]) else w == keys[k] } ?: -1
+            }
+            var best = -1; var bestScore = -1
+            for (m in hit.indices) {
+                if (hit[m] < 0) continue
+                val s = (m - 3).coerceIn(0, maxOf(0, words.size - size))
+                val inside = (s until minOf(words.size, s + size)).filter { hit[it] >= 0 }
+                val score = inside.map { hit[it] }.distinct().size * 1000 + inside.size
+                if (score > bestScore) { best = s; bestScore = score }
+                if (bestScore >= keys.size * 1000 + size) break
+            }
+            if (best < 0) return null
+            val end = minOf(words.size, best + size) - 1
+            return buildString {
+                if (best > 0) append('…')
+                var at = if (best > 0) words[best].range.first else 0
+                for (i in best..end) {
+                    append(text, at, words[i].range.first)
+                    if (hit[i] >= 0) append('«').append(words[i].value).append('»') else append(words[i].value)
+                    at = words[i].range.last + 1
+                }
+                if (end < words.lastIndex) append('…') else append(text, at, text.length)
+            }.replace(Regex("\\s+"), " ").trim()
+        }
+
         private const val ASSET = "dictionnaire.db"
         private const val EO_ASSET = "eo.db"
 

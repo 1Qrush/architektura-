@@ -76,14 +76,10 @@ class Part:
             if "n" not in s: fr_pos += range(at, at + len(s.get("x", "")))
             at += len(s.get("x", ""))
         nonote = "".join(self.fr[i] for i in fr_pos)
-        sq, sidx = squeeze(nonote)
-        self.segs, self.lost, cur = [], 0, 0                                # (fr start, fr end, eo start, eo end)
-        for es, ee, french in segs:
-            f, _ = squeeze(french)
-            k = sq.find(f, cur) if f else -1
-            if k < 0: self.lost += 1; continue
-            a, b = fr_pos[sidx[k]], fr_pos[sidx[k + len(f) - 1]] + 1
-            self.segs.append((a, b, es, ee)); cur = k + len(f)
+        self.segs, self.lost = [], 0                                        # (fr start, fr end, eo start, eo end)
+        for es, ee, fa, fb in segs:                                         # French: a range of the text without notes
+            if fb <= fa or fb > len(nonote): self.lost += 1; continue
+            self.segs.append((fr_pos[fa], fr_pos[fb - 1] + 1, es, ee))
         self.nonote, self.fr_pos = nonote, fr_pos
 
     def eo_range(self, a, b):
@@ -249,7 +245,7 @@ def main(out="app/src/main/assets/eo.db"):
         CREATE TABLE place_captions(place INTEGER, figure INTEGER, caption TEXT, PRIMARY KEY(place, figure)) WITHOUT ROWID;
         CREATE TABLE intros(article INTEGER PRIMARY KEY, text TEXT);
         CREATE TABLE mentions(id INTEGER PRIMARY KEY, snippet TEXT, hs INTEGER, he INTEGER, start INTEGER, "end" INTEGER);
-        CREATE VIRTUAL TABLE search USING fts4(title, body, tokenize=unicode61);
+        CREATE VIRTUAL TABLE search USING fts4(title, body, content="", tokenize=unicode61);
     """)
     caps = dict(src.execute("SELECT figure, caption FROM captions"))
     pcaps = src.execute("SELECT place, figure, article, caption, cblock FROM place_figures WHERE caption IS NOT NULL").fetchall()

@@ -40,6 +40,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -217,7 +219,7 @@ fun IndexScreen(
                     )
                 }
                 if (h != null && h.isEmpty()) item(key = "none") { Empty(tr("Aucun article")) }
-                if (h != null) items(h, key = { "s${it.id}" }) { hit -> HitRow(hit) { onOpen(hit.id) } }
+                if (h != null) items(h, key = { "s${it.id}" }) { hit -> val context = LocalContext.current; HitRow(hit, { dictionary.snippet(context, it) }) { onOpen(hit.id) } }
             }
             tab == 1 && !searching -> placesList(places, nearby, onNearby) { onPlace(it, null) }
             tab == 1 -> {
@@ -286,10 +288,12 @@ private fun EntryRow(e: Entry, onClick: () -> Unit) {
 }
 
 @Composable
-private fun HitRow(hit: Hit, onClick: () -> Unit) {
+private fun HitRow(hit: Hit, snippetOf: (Hit) -> String?, onClick: () -> Unit) {
+    // a match in the text: its snippet, cut from the article once the row is shown (the index has no copy of the text)
+    val snippet by produceState(hit.snippet, hit) { if (hit.terms != null) value = withContext(Dispatchers.IO) { snippetOf(hit) } }
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 10.dp)) {
         Text(hit.title, fontFamily = Garamond, fontSize = 20.sp, fontWeight = FontWeight.Medium)
-        hit.snippet?.let { s ->
+        snippet?.let { s ->
             val accent = MaterialTheme.colorScheme.primary
             Text(
                 buildAnnotatedString {
