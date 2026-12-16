@@ -259,6 +259,7 @@ fun ArticleScreen(
                 if (figures.isNotEmpty() && listState.firstVisibleItemIndex > 0) TextButton(onClick = onGallery) {
                     Text(count(figures.size, "1 dessin", "%d dessins"))
                 }
+                SettingsButton()
                 HomeButton()
             },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background),

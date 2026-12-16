@@ -39,6 +39,7 @@ sealed interface Screen {
     data class Labels(val figure: Int) : Screen
     data object PartsMap : Screen
     data object About : Screen
+    data object Settings : Screen
 }
 
 class MainActivity : ComponentActivity() {
@@ -105,6 +106,8 @@ private fun App() {
         }
     }
     val goHome: () -> Unit = { while (stack.size > 1) pop() }
+    // one settings screen at most: from À propos (opened from it), the gear goes back to it
+    val openSettings: () -> Unit = { if (Screen.Settings in stack) { while (stack.last() != Screen.Settings) pop() } else stack.add(Screen.Settings) }
     // From a drawing to the place in the text it comes from: back to the article if it is just below
     // (through its gallery), now opened at the drawing; otherwise the article opens on top.
     val inTextAt: (article: Int, focus: Focus) -> Unit = { a, focus ->
@@ -116,14 +119,15 @@ private fun App() {
         stack.add(Screen.Read(a, focus))
     }
     val inText: (article: Int, figure: Int) -> Unit = { a, f -> inTextAt(a, Focus(2, f, 0, 0)) }
-    CompositionLocalProvider(LocalGoHome provides goHome) {
+    CompositionLocalProvider(LocalGoHome provides goHome, LocalOpenSettings provides openSettings) {
     saved.SaveableStateProvider(keyOf(stack.lastIndex)) {
     when (top) {
         Screen.Index -> IndexScreen(d, entries, places, partsMap, parts, labelled, open, onPartsMap = { stack.add(Screen.PartsMap) },
             onPart = { p -> stack.add(Screen.Part(p.id)) }, churchView = churchView, churchReady = church != null,
             onLabelled = { stack.add(Screen.Labels(it.figure.id)) }, onPlace = { p, b -> stack.add(Screen.Place(p, b)) },
-            onAbout = { stack.add(Screen.About) })
+            onAbout = openSettings)
         Screen.About -> AboutScreen(onBack = back)
+        Screen.Settings -> SettingsScreen(onBack = back, onAbout = { stack.add(Screen.About) })
         is Screen.Read -> WithArticle(d, articles, top.article) { a, mentions ->
             ArticleScreen(a, mentions, top.focus, onBack = back, onOpen = open,
                 onFigure = { stack.add(Screen.Figure(a.id, it)) }, onGallery = { stack.add(Screen.Gallery(a.id)) }, onPlace = openPlace)

@@ -27,7 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -248,7 +248,7 @@ private fun HomeTab(label: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** The name, and whose work it is, on one line with À propos: the height of a top bar. (The dictionary's full
+/** The name, and whose work it is, on one line with the settings' gear: the height of a top bar. (The dictionary's full
  *  title, over two lines here, took twice that on every tab; it is at the top of À propos.) */
 @Composable
 private fun Hero(onAbout: () -> Unit) {
@@ -261,7 +261,7 @@ private fun Hero(onAbout: () -> Unit) {
                 modifier = Modifier.alignByBaseline().padding(start = 10.dp))
         }
         IconButton(onClick = onAbout) {
-            Icon(Icons.Outlined.Info, contentDescription = tr("À propos"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Outlined.Settings, contentDescription = tr("Réglages"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

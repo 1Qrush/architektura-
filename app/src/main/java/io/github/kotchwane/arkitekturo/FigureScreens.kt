@@ -58,7 +58,7 @@ fun GalleryScreen(article: Article, onBack: () -> Unit, onFigure: (Int) -> Unit)
         TopAppBar(
             title = { Text(article.title, fontFamily = Garamond, fontSize = 22.sp, maxLines = 1) },
             navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Retour")) } },
-            actions = { HomeButton() },
+            actions = { SettingsButton(); HomeButton() },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
         )
         LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.fillMaxSize().padding(horizontal = 8.dp), contentPadding = endPadding(16.dp)) {
@@ -109,6 +109,7 @@ fun FigureScreen(
                 if (onText != null) TextButton(onClick = { figures.getOrNull(pager.currentPage)?.let { onText(it.id) } }) {
                     Text(tr("Dans le texte"), color = MaterialTheme.colorScheme.primary)
                 }
+                SettingsButton(tint = paper.onScreen)
                 HomeButton(tint = paper.onScreen)
             },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = paper.screen),

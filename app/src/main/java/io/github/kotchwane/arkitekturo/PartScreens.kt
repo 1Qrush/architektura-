@@ -57,7 +57,7 @@ fun PartScreen(
         TopAppBar(
             title = { Text(tr(part.name), fontFamily = Garamond, fontSize = 22.sp, maxLines = 1) },
             navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Retour")) } },
-            actions = { HomeButton() },
+            actions = { SettingsButton(); HomeButton() },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background),
         )
         LazyColumn(Modifier.fillMaxSize(), contentPadding = endPadding()) {

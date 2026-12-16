@@ -132,7 +132,7 @@ fun PlaceScreen(
         TopAppBar(
             title = { Text(title, fontFamily = Garamond, fontSize = 22.sp, maxLines = 1) },
             navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Retour")) } },
-            actions = { HomeButton() },
+            actions = { SettingsButton(); HomeButton() },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background),
         )
         // Where each part begins in the list, for the chips.

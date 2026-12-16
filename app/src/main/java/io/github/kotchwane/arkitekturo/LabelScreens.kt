@@ -218,7 +218,7 @@ private fun TouchScreen(
         TopAppBar(
             title = { Text(barTitle, fontFamily = Garamond, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = paper.onScreen) },
             navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Retour"), tint = paper.onScreen) } },
-            actions = { actions(); HomeButton(tint = paper.onScreen) },
+            actions = { actions(); SettingsButton(tint = paper.onScreen); HomeButton(tint = paper.onScreen) },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = paper.screen),
         )
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {

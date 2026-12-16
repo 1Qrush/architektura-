@@ -112,6 +112,10 @@ private val CREDITS = listOf(
     ),
 )
 
+/** Where the name comes from, and what Esperanto is. */
+private const val NAME = "Arkitekturo veut dire « architecture » en espéranto, la langue internationale publiée en 1887 par " +
+    "L.\u00A0L.\u00A0Zamenhof : régulière, faite de racines qui se combinent, elle s’apprend vite et se parle dans le monde entier."
+
 /** "XI^e" → XI with a superscript e, as the title is set on the home screen. */
 private fun withSuperscripts(text: String) = buildAnnotatedString {
     val sup = SpanStyle(baselineShift = BaselineShift.Superscript, fontSize = 0.7.em)
@@ -154,10 +158,12 @@ fun AboutScreen(onBack: () -> Unit) {
                     )
                 }
             }
-            item(key = "lang") { LangChoice() }
-            item(key = "theme") { ThemeChoice() }
-            // how the drawings look in the dark: not asked when the app is always light
-            if (Appearance.theme != 1) item(key = "night") { NightChoice() }
+            item(key = "name") {
+                Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
+                    Text(tr("Le nom"), fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
+                    Text(tr(NAME), fontFamily = Garamond, fontSize = 17.sp, lineHeight = 24.sp, modifier = Modifier.padding(top = 6.dp))
+                }
+            }
             CREDITS.forEach { c ->
                 item(key = c.title) {
                     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
@@ -186,77 +192,6 @@ fun AboutScreen(onBack: () -> Unit) {
                             }
                         }
                     }
-                }
-            }
-        }
-    }
-}
-
-/** The language of the app's own words: French or Esperanto (each named in its own language). */
-@Composable
-private fun LangChoice() {
-    val context = LocalContext.current
-    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
-        Text(tr("Langue"), fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
-        Text(tr("Les articles sont traduits en espéranto ; un appui long sur une phrase montre l’original."), fontFamily = Garamond, fontSize = 16.sp, lineHeight = 21.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
-        listOf(false to "Français", true to "Esperanto").forEach { (eo, label) ->
-            Row(
-                Modifier.fillMaxWidth().padding(top = 2.dp).clip(RoundedCornerShape(6.dp))
-                    .selectable(selected = Lang.eo == eo, role = Role.RadioButton) { Lang.setEo(context, eo) }
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = Lang.eo == eo, onClick = null, modifier = Modifier.padding(end = 12.dp))
-                Text(label, fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 18.sp)
-            }
-        }
-    }
-}
-
-/** Light or dark: as the phone (the default), or always one of them. */
-@Composable
-private fun ThemeChoice() {
-    val context = LocalContext.current
-    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
-        Text(tr("Thème"), fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
-        listOf(0 to "Comme le téléphone", 1 to "Clair", 2 to "Sombre").forEach { (t, label) ->
-            Row(
-                Modifier.fillMaxWidth().padding(top = 2.dp).clip(RoundedCornerShape(6.dp))
-                    .selectable(selected = Appearance.theme == t, role = Role.RadioButton) { Appearance.setTheme(context, t) }
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = Appearance.theme == t, onClick = null, modifier = Modifier.padding(end = 12.dp))
-                Text(tr(label), fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 18.sp)
-            }
-        }
-    }
-}
-
-/** The dark theme's drawings: as printed, or à la craie. */
-@Composable
-private fun NightChoice() {
-    val context = LocalContext.current
-    val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
-        Text(tr("En mode sombre"), fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
-        Text(tr("En mode sombre, afficher les dessins :"), fontFamily = Garamond, fontSize = 17.sp, lineHeight = 24.sp,
-            modifier = Modifier.padding(top = 6.dp))
-        listOf(
-            Triple(false, "Sur papier", "Tels qu’ils ont été gravés et imprimés, sur un papier atténué."),
-            Triple(true, "À la craie", "Traits clairs sur fond sombre : plus reposant la nuit, mais ombres et lumières sont inversées."),
-        ).forEach { (chalk, label, detail) ->
-            Row(
-                Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(6.dp))
-                    .selectable(selected = Appearance.chalk == chalk, role = Role.RadioButton) { Appearance.setChalk(context, chalk) }
-                    .padding(vertical = 6.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                RadioButton(selected = Appearance.chalk == chalk, onClick = null, modifier = Modifier.padding(top = 2.dp, end = 12.dp))
-                Column {
-                    Text(tr(label), fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 18.sp)
-                    Text(tr(detail), fontFamily = Garamond, fontSize = 16.sp, lineHeight = 21.sp, color = colors.onSurfaceVariant)
                 }
             }
         }
