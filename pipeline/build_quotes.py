@@ -10,12 +10,16 @@ import difflib
 import glob
 import json
 import os
+import re
 import sqlite3
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB = os.path.join(ROOT, 'app/src/main/assets/dictionnaire.db')
 EO = os.path.join(ROOT, 'app/src/main/assets/eo/articles')
 OUT = os.path.join(ROOT, 'app/src/main/assets/quotes.json')
+NOTES_IN = os.path.join(ROOT, 'pipeline/translator_notes.json')
+NOTES_OUT = os.path.join(ROOT, 'app/src/main/assets/notes.json')
+READER_NOTES = os.path.join(ROOT, 'perso/quotes/reader-notes.jsonl')
 
 
 def plain(spans):
@@ -105,6 +109,30 @@ def to_passage_end(out, db):
     return moved
 
 
+def build_notes():
+    """The translator's notes on our words (pipeline/translator_notes.json): each at the first use of its word in every
+    article of its language (paragraphs first, then notes) → assets/notes.json."""
+    notes = json.load(open(NOTES_IN, encoding='utf-8'))
+    out, count = {}, {}
+    for p in sorted(glob.glob(os.path.join(EO, '*.json'))):
+        a = os.path.basename(p)[:-5]
+        o = json.load(open(p, encoding='utf-8'))
+        seq = [('b', i, plain(b['s'])) for i, b in enumerate(o['blocks']) if b.get('s')] + [('n', i, plain(n)) for i, n in enumerate(o['notes'])]
+        for n in notes:
+            if n['lang'] != 'eo':
+                continue
+            pat = re.compile(r'\b' + re.escape(n['stem']) + r'\w*', re.I)
+            for k, i, t in seq:
+                m = pat.search(t)
+                if m:
+                    out.setdefault(a, []).append({'k': k, 'i': i, 'q': m.group(0), 'l': 'eo', 't': n['text']})
+                    count[n['stem']] = count.get(n['stem'], 0) + 1
+                    break
+    with open(NOTES_OUT, 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    print('notes:', ', '.join(f'{k} in {v} articles' for k, v in count.items()), '→', os.path.relpath(NOTES_OUT, ROOT))
+
+
 def main():
     db = sqlite3.connect(DB)
     fr_cache, eo_cache = {}, {}
@@ -138,6 +166,15 @@ def main():
                     entry['qe'] = tail
             out.setdefault(str(a), []).append(entry)
             count[q['lang']] += 1
+    # the translator's notes under some translations (a misprint read otherwise, a doubtful reading)
+    if os.path.exists(READER_NOTES):
+        rn = {(r['id'], r['kind'], r['i']): r for r in map(json.loads, filter(str.strip, open(READER_NOTES, encoding='utf-8')))}
+        for a, qs in out.items():
+            for q in qs:
+                r = rn.get((int(a), q['k'], q['i']))
+                if r:
+                    if r.get('note_fr') and q['l'] == 'la': q['nfr'] = r['note_fr']
+                    if r.get('note_eo'): q['neo'] = r['note_eo']
     moved = to_passage_end(out, db)
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
@@ -150,3 +187,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+    build_notes()

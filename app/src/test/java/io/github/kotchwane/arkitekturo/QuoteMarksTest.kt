@@ -40,4 +40,21 @@ class QuoteMarksTest {
         assertNull(QuoteMarks.of(s, listOf(quote("non erat bis locus…")), eo = true))
         assertEquals(true, QuoteMarks.of(s, listOf(quote("non erat bis locus…", eoText = "t his locus…")), eo = true) != null)
     }
+
+    @Test fun noteAndTranslationMarksOfDifferentLengths() {
+        val s = listOf(Span("La ĥortribuno de Alby: « hac visa luce » dit-il."))
+        val t = s[0].text
+        val note = TranslatorNote(false, 0, "ĥortribuno", eo = true, body = "…")
+        val q = QuoteMarks.of(s, listOf(quote("hac visa luce"), note), eo = true)!!
+        val afterWord = t.indexOf("ĥortribuno") + "ĥortribuno".length
+        val afterQuote = t.indexOf("»") + 1
+        val rim = "\u2009rim.".length
+        assertEquals(afterWord, q.shown(afterWord - 1) + 1)          // before the first mark
+        assertEquals(afterWord + rim, q.shown(afterWord))
+        assertEquals(afterQuote + rim + m, q.shown(afterQuote))
+        assertEquals(afterQuote, q.original(afterQuote + rim + 1))     // on the second mark
+        assertEquals(afterQuote + 2, q.original(afterQuote + rim + m + 2))
+        // in French, the Esperanto note is not shown
+        assertEquals(afterQuote + m, QuoteMarks.of(s, listOf(quote("hac visa luce"), note), eo = false)!!.shown(afterQuote))
+    }
 }
