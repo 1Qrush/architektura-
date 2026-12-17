@@ -61,6 +61,7 @@ fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit) {
             item(key = "theme") { ThemeChoice() }
             // how the drawings look in the dark: not asked when the app is always light
             if (Appearance.theme != 1) item(key = "night") { NightChoice() }
+            item(key = "font") { FontChoice() }
             item(key = "lang") { LangChoice() }
             item(key = "about") {
                 Row(
@@ -78,7 +79,7 @@ fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit) {
 }
 
 /** One choice of the settings: a small heading over a card of options, as in the mockup chosen (2026-12-16). */
-private class Option(val label: String, val selected: Boolean, val detail: String? = null, val onClick: () -> Unit)
+private class Option(val label: String, val selected: Boolean, val detail: String? = null, val font: FontFamily = Garamond, val onClick: () -> Unit)
 
 @Composable
 private fun ChoiceGroup(title: String, options: List<Option>) {
@@ -95,7 +96,7 @@ private fun ChoiceGroup(title: String, options: List<Option>) {
                 ) {
                     RadioButton(selected = o.selected, onClick = null, modifier = Modifier.padding(end = 12.dp))
                     Column {
-                        Text(o.label, fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 18.sp)
+                        Text(o.label, fontFamily = o.font, fontWeight = FontWeight.Medium, fontSize = 18.sp)
                         o.detail?.let { Text(it, fontSize = 13.sp, lineHeight = 18.sp, color = colors.onSurfaceVariant) }
                     }
                 }
@@ -131,4 +132,15 @@ internal fun LangChoice() {
         Option("Français", !Lang.eo) { Lang.setEo(context, false) },
         Option("Esperanto", Lang.eo, tr("Les articles sont traduits en espéranto ; un appui long sur une phrase montre l’original.")) { Lang.setEo(context, true) },
     ))
+}
+
+/** The font of the articles' text, each name shown in its own font. */
+@Composable
+internal fun FontChoice() {
+    val context = LocalContext.current
+    ChoiceGroup(tr("Police des articles"), listOf(
+        Triple("EB Garamond", Garamond, "D’après les caractères de Claude Garamond (XVIᵉ siècle) : celle par défaut."),
+        Triple("Literata", Literata, "Dessinée pour la lecture sur écran : plus grande, plus nette."),
+        Triple("Source Sans 3", SourceSans, "Sans empattements, sobre et moderne."),
+    ).mapIndexed { i, (label, font, detail) -> Option(label, Appearance.font == i, tr(detail), font) { Appearance.setFont(context, i) } })
 }

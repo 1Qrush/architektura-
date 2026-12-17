@@ -62,9 +62,14 @@ object Appearance {
     var theme by mutableStateOf(0)
         private set
     private fun prefs(context: Context) = context.getSharedPreferences("appearance", Context.MODE_PRIVATE)
-    fun load(context: Context) { chalk = prefs(context).getBoolean("chalk", false); theme = prefs(context).getInt("theme", 0) }
+    fun load(context: Context) { chalk = prefs(context).getBoolean("chalk", false); theme = prefs(context).getInt("theme", 0); font = prefs(context).getInt("font", 0) }
     fun setChalk(context: Context, on: Boolean) { chalk = on; prefs(context).edit().putBoolean("chalk", on).apply() }
     fun setTheme(context: Context, t: Int) { theme = t; prefs(context).edit().putInt("theme", t).apply() }
+    /** The font of the articles' text ([font]: 0 EB Garamond, the default, 1 Literata, 2 Source Sans 3). */
+    var font by mutableStateOf(0)
+        private set
+    fun setFont(context: Context, f: Int) { font = f; prefs(context).edit().putInt("font", f).apply() }
+    val readingFont: FontFamily get() = when (font) { 1 -> Literata; 2 -> SourceSans; else -> Garamond }
     /** Whether the app is dark, outside composition (the 3D page's first load): the choice, else the phone's. */
     fun isDark(context: Context) = when (theme) {
         1 -> false
@@ -101,6 +106,20 @@ val Garamond = FontFamily(
     Font(R.font.eb_garamond_italic, FontWeight.Normal, FontStyle.Italic, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
     Font(R.font.eb_garamond_italic, FontWeight.Bold, FontStyle.Italic, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
 )
+
+/** The two other fonts the articles can be read in (Réglages): variable fonts, weights 400 to 700. Literata is cut
+ *  to the characters of the texts (Latin, Greek, punctuation); Source Sans 3 is shipped whole, as its licence
+ *  reserves the name "Source" to unmodified copies. */
+@OptIn(ExperimentalTextApi::class)
+private fun variable(normal: Int, italic: Int) = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map {
+        Font(normal, it, FontStyle.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(it.weight)))
+    } + listOf(FontWeight.Normal, FontWeight.Bold).map {
+        Font(italic, it, FontStyle.Italic, variationSettings = FontVariation.Settings(FontVariation.weight(it.weight)))
+    }
+)
+val Literata = variable(R.font.literata, R.font.literata_italic)
+val SourceSans = variable(R.font.source_sans, R.font.source_sans_italic)
 
 @Composable
 fun ArkitekturoTheme(content: @Composable () -> Unit) {
