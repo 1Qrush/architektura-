@@ -20,6 +20,7 @@ EO = os.path.join(ROOT, 'app/src/main/assets/eo/articles')
 OUT = os.path.join(ROOT, 'app/src/main/assets/quotes.json')
 NOTES_IN = os.path.join(ROOT, 'pipeline/translator_notes.json')
 NOTES_OUT = os.path.join(ROOT, 'app/src/main/assets/notes.json')
+OTHER_NAMES = os.path.join(ROOT, 'pipeline/other_names.json')
 READER_NOTES = os.path.join(ROOT, 'perso/quotes/reader-notes.jsonl')
 
 
@@ -153,6 +154,17 @@ def build_notes():
                     key = n.get('stem') or n['pattern']
                     count[key] = count.get(key, 0) + 1
                     break
+    # the other names at the head of some articles: one note after the list, in French and in Esperanto
+    other = json.load(open(OTHER_NAMES, encoding='utf-8'))
+    db = sqlite3.connect(DB)
+    for a, i, fr, eo in other['articles']:
+        b = json.loads(db.execute('SELECT blocks FROM articles WHERE id = ?', (a,)).fetchone()[0])
+        o = json.load(open(os.path.join(EO, f'{a}.json'), encoding='utf-8'))
+        for lang, q, spans in (('fr', fr, b[i]['s']), ('eo', eo, o['blocks'][i]['s'])):
+            if q not in plain(spans):
+                sys.exit(f'other names: {a} block {i}: not in the {lang} text: {q}')
+            out.setdefault(str(a), []).append({'k': 'b', 'i': i, 'q': q, 'l': lang, 't': other[lang]})
+    count['other names'] = len(other['articles'])
     with open(NOTES_OUT, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
     print('notes:', ', '.join(f'{k} in {v} articles' for k, v in count.items()), '→', os.path.relpath(NOTES_OUT, ROOT))
