@@ -3251,6 +3251,12 @@ function init() {
         if (k >= 1) { const d = anim.done; anim = null; if (d) d(); } busy = true;
       }
       if (controls.update()) busy = true;
+      // Settling: the finger lifted, the view still gliding, but too slowly to notice (the damping's long tail, two
+      // seconds before it really stops): the dots come back now, and follow their points to the end.
+      const span = Math.max(1e-3, camera.position.distanceTo(controls.target));
+      settling = !dragging && !anim && camera.position.distanceTo(lastPos) / span < SETTLE
+        && controls.target.distanceTo(lastTarget) / span < SETTLE && Math.abs(camera.fov - lastFov) < .02;
+      lastPos.copy(camera.position); lastTarget.copy(controls.target); lastFov = camera.fov;
       const more = (busy || dragging) && visible;
       setMoving(more);
       render();
@@ -3261,7 +3267,8 @@ function init() {
     };
     raf = requestAnimationFrame(step);
   }
-  let dragging = false;
+  let dragging = false, settling = false, lastFov = camera.fov;
+  const lastPos = camera.position.clone(), lastTarget = controls.target.clone(), SETTLE = .0015;
   // The closer the camera (or, inside, the narrower the field of view), the slower a drag turns it: what is under
   // the finger then follows it, instead of swinging past.
   controls.addEventListener("start", () => {
@@ -3395,14 +3402,17 @@ function init() {
   let lastCheck = 0;
   const STONE_GAP = 5.5, OUT_MIN = controls.minDistance;
   const stateKey = () => camera.matrixWorld.elements.concat(camera.projectionMatrix.elements).map(v => v.toFixed(3)).join() + cut + inside + namesOn;
-  let checked = "", timer = 0;
+  let checked = "", timer = 0, settled = false;
   canvas.addEventListener("webglcontextrestored", () => { checked = ""; setTimeout(() => { checkNames(); namesFrame(); }, 300); });
   namesFrame = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
     // the camera moved since the check: check again once it has stopped
     if (stateKey() !== checked) { clearTimeout(timer); timer = setTimeout(() => { checkNames(); namesFrame(); }, 160); }
     const inView = s => s && s[1] > BAR && s[1] < h - BAR;
-    if (stateKey() !== checked && kept.length) {
+    // settling (see loop): as at rest, the parts' visibility checked once as it starts (the view hardly moves after)
+    if (settling && !settled) { settled = true; checkNames(true); }
+    if (!settling) settled = false;
+    if (stateKey() !== checked && !settling && kept.length) {
       // while the view moves, the dots chosen at rest stay on their points: none taken, none swapped for another
       // copy of its name (there are dozens of pinnacles), only those leaving the picture let go
       // (and seen: its visibility checked again every 0.3 s while it moves, so that a part turning behind the

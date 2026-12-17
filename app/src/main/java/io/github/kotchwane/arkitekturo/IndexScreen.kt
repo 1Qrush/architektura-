@@ -1,5 +1,9 @@
 package io.github.kotchwane.arkitekturo
 
+import androidx.compose.ui.relocation.BringIntoViewModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,6 +44,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,6 +88,7 @@ fun IndexScreen(
     onLabelled: (LabelledFigure) -> Unit,
     onPlace: (place: Int, building: Int?) -> Unit,
     onAbout: () -> Unit,
+    homes: Int = 0,
 ) {
     // the text with its cursor: once the list has scrolled, the field is in the pinned header, made again when the
     // results replace the list; with the text alone, it came back with the cursor at the start ("m", "a" gave "am")
@@ -100,9 +107,10 @@ fun IndexScreen(
         placeHits = p; hits = a
     }
     val listState = rememberLazyListState()
-    // New results start at the top. (They have keys of their own: with the articles' keys, the list kept the article
-    // the reader had jumped to in place, and jumped about among the results at each letter typed.)
-    LaunchedEffect(hits, placeHits) { if (query.isNotBlank()) listState.scrollToItem(1) }
+    // New results start at the top, right under the bar. (They have keys of their own: with the articles' keys, the
+    // list kept the article the reader had jumped to in place, and jumped about among the results at each letter.)
+    // Searching, the title is not in the list (see "hero" below): the bar is its item 0.
+    LaunchedEffect(hits, placeHits) { if (query.isNotBlank()) listState.scrollToItem(0) }
     // in Esperanto, the letters of the Esperanto alphabet (Ĉ after C), given with each entry
     val byLetter = remember(entries) { entries.groupBy { it.group ?: Dictionary.fold(it.title).first().uppercaseChar() } }
     val placesByLetter = remember(places) { places.groupBy { Dictionary.fold(it.name).first().uppercaseChar() } }
@@ -121,9 +129,18 @@ fun IndexScreen(
         if (tab != shownTab) {
             if (!carry) field = TextFieldValue()
             carry = false
-            if (listState.firstVisibleItemIndex >= 1) listState.scrollToItem(1)
+            if (searching) listState.scrollToItem(0) else if (listState.firstVisibleItemIndex >= 1) listState.scrollToItem(1)
         }
         shownTab = tab
+    }
+    // The home button pressed (on any screen above this one): "Où regarder", from the top, no search.
+    var homesSeen by rememberSaveable { mutableIntStateOf(homes) }
+    LaunchedEffect(homes) {
+        if (homes != homesSeen) {
+            homesSeen = homes
+            field = TextFieldValue(); tab = 2; shownTab = 2
+            listState.scrollToItem(0)
+        }
     }
     // back clears the search first
     BackHandler(enabled = searching) { field = TextFieldValue() }
@@ -139,7 +156,8 @@ fun IndexScreen(
     val showChurch = tab == 3
     // church: the bar above the 3D view (the tabs only: the view keeps one size, see below)
     val bar: @Composable (church: Boolean) -> Unit = { church ->
-        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).onSizeChanged { if (!church) barHeight = it.height }) {
+        // (no scrolling for the field: see NoBringIntoView)
+        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).then(NoBringIntoView).onSizeChanged { if (!church) barHeight = it.height }) {
             PrimaryTabRow(selectedTabIndex = listOf(2, 0, 1, 3).indexOf(tab), containerColor = MaterialTheme.colorScheme.background) {
                 HomeTab(tr("Où regarder"), tab == 2) { tab = 2 }
                 HomeTab(tr("Articles"), tab == 0) { tab = 0 }
@@ -151,7 +169,7 @@ fun IndexScreen(
                 value = field, singleLine = true,
                 // a search starting far down a list: to the top in the same frame as the list changes, or the
                 // bar, pinned there, was made again and lost the focus (the keyboard closed after one letter)
-                onValueChange = { if (field.text.isBlank() && it.text.isNotBlank()) listState.requestScrollToItem(1); field = it },
+                onValueChange = { if (field.text.isBlank() && it.text.isNotBlank()) listState.requestScrollToItem(0); field = it },
                 modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp),
                 placeholder = { Text(if (tab == 1) tr("Chercher une ville, une église…") else tr("Chercher dans les articles…"), maxLines = 1) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
@@ -190,11 +208,11 @@ fun IndexScreen(
     }
     if (!showChurch) LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(), state = listState, contentPadding = endPadding()) {
         // (searching, the list scrolls so that the results come right under the field)
-        item(key = "hero") {
-            // Only the title: "Où regarder" opens on the drawing of his cathedral, and a band of it above the other
-            // tabs made them jump when chosen.
-            Hero(onAbout)
-        }
+        // Only the title: "Où regarder" opens on the drawing of his cathedral, and a band of it above the other tabs
+        // made them jump when chosen. Not while searching: with the title above the bar, the list kept finding ways
+        // back to its top as the reader typed (three times fixed, three times back: see SearchStaysTest). With nothing
+        // above the bar, there is no top to fall back to.
+        if (!searching) item(key = "hero") { Hero(onAbout) }
         stickyHeader(key = "bar") { bar(false) }
         when {
             tab == 2 && !searching -> {
@@ -217,7 +235,7 @@ fun IndexScreen(
                     )
                 }
                 if (h != null && h.isEmpty()) item(key = "none") { Empty(tr("Aucun article")) }
-                if (h != null) items(h, key = { "s${it.id}" }) { hit -> HitRow(hit) { onOpen(hit.id) } }
+                if (h != null) items(h, key = { "s${it.id}" }) { hit -> val context = LocalContext.current; HitRow(hit, { dictionary.snippet(context, it) }) { onOpen(hit.id) } }
             }
             tab == 1 && !searching -> placesList(places, nearby, onNearby) { onPlace(it, null) }
             tab == 1 -> {
@@ -285,11 +303,33 @@ private fun EntryRow(e: Entry, onClick: () -> Unit) {
     }
 }
 
+/**
+ * The bar is pinned on the screen, so it never needs scrolling into view. But with the keyboard opening, the search
+ * field asked the list to show it, and the list scrolled to where the bar really is: its top, under the title. After a
+ * jump to a letter, tapping the field slid the list all the way back up (the bug that came back three times).
+ */
+private class NoBringIntoViewNode : Modifier.Node(), BringIntoViewModifierNode {
+    override suspend fun bringIntoView(childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?) {}
+}
+
+private object NoBringIntoView : ModifierNodeElement<NoBringIntoViewNode>() {
+    override fun create() = NoBringIntoViewNode()
+    override fun update(node: NoBringIntoViewNode) {}
+    override fun equals(other: Any?) = other === this
+    override fun hashCode() = 0x5ca1e
+}
+
+/** The snippets, one at a time: the rows on the screen all asked at once, each with a whole article in memory. */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+private val SNIPPETS = Dispatchers.IO.limitedParallelism(1)
+
 @Composable
-private fun HitRow(hit: Hit, onClick: () -> Unit) {
+private fun HitRow(hit: Hit, snippetOf: (Hit) -> String?, onClick: () -> Unit) {
+    // a match in the text: its snippet, cut from the article once the row is shown (the index has no copy of the text)
+    val snippet by produceState(hit.snippet, hit) { if (hit.terms != null) value = withContext(SNIPPETS) { snippetOf(hit) } }
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 10.dp)) {
         Text(hit.title, fontFamily = Garamond, fontSize = 20.sp, fontWeight = FontWeight.Medium)
-        hit.snippet?.let { s ->
+        snippet?.let { s ->
             val accent = MaterialTheme.colorScheme.primary
             Text(
                 buildAnnotatedString {

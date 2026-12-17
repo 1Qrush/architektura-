@@ -36,14 +36,21 @@ object Esperanto {
         // the translation must keep his blocks one for one (the drawings at their places)
         if (blocks.size != article.blocks.size) return null
         val fr = o.getJSONObject("fr")
-        fun sentences(m: JSONObject): Map<Int, List<Sentence>> = m.keys().asSequence().associate { k ->
+        // his French of each sentence: a range of his paragraph (or note) without its note calls, not a copy
+        fun plain(spans: List<Span>?) = spans.orEmpty().filter { it.note == null }.joinToString("") { it.text }
+        val frBlocks = article.blocks.map { b -> plain(when (b) { is Block.Paragraph -> b.spans; is Block.Heading -> b.spans; else -> null }) }
+        val frNotes = article.notes.map { plain(it) }
+        fun sentences(m: JSONObject, his: (Int) -> String?): Map<Int, List<Sentence>> = m.keys().asSequence().associate { k ->
             val a = m.getJSONArray(k)
-            k.toInt() to List(a.length()) { i -> a.getJSONArray(i).let { Sentence(it.getInt(0), it.getInt(1), it.getString(2)) } }
+            val t = his(k.toInt()).orEmpty()
+            k.toInt() to List(a.length()) { i ->
+                a.getJSONArray(i).let { Sentence(it.getInt(0), it.getInt(1), t.substring(it.getInt(2).coerceIn(0, t.length), it.getInt(3).coerceIn(0, t.length))) }
+            }
         }
         // its title: already the Esperanto one, from the dictionary read in Esperanto (eo.db)
         return article.copy(
             blocks = blocks, notes = Dictionary.parseNotes(o.getJSONArray("notes")),
-            original = Original(sentences(fr.getJSONObject("blocks")), sentences(fr.getJSONObject("notes"))),
+            original = Original(sentences(fr.getJSONObject("blocks")) { frBlocks.getOrNull(it) }, sentences(fr.getJSONObject("notes")) { frNotes.getOrNull(it - 1) }),
         )
     }
 }
