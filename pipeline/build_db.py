@@ -6,7 +6,7 @@ Tables
   articles(id, slug, title, sort_key, vol, page, nfig, blocks, notes)   blocks/notes: JSON (see wikitext.py)
   figures(id, name, w, h)              the asset is figures/<id>.webp
   links(src, dst)                      article → article ("voy. ARC-BOUTANT")
-  search (FTS4, unicode61)             title and body; the tokenizer ignores case and accents
+  search (FTS4, unicode61, contentless) title and body, the index only (snippets: the app, from the articles); case and accents ignored
   meta(key, value)
   places(id, name, names, dept, lat, lon, nmention, nfig, fold)     towns; names: other spellings (JSON)
   buildings(id, place, name, kind, dedication, nmention, nfig, fold)
@@ -63,7 +63,7 @@ def main(src, info_path, places_path, out):
                               page INTEGER, nfig INTEGER, blocks TEXT, notes TEXT);
         CREATE TABLE figures(id INTEGER PRIMARY KEY, name TEXT UNIQUE, w INTEGER, h INTEGER);
         CREATE TABLE links(src INTEGER, dst INTEGER, PRIMARY KEY(src, dst)) WITHOUT ROWID;
-        CREATE VIRTUAL TABLE search USING fts4(title, body, tokenize=unicode61);
+        CREATE VIRTUAL TABLE search USING fts4(title, body, content="", tokenize=unicode61);
         CREATE TABLE places(id INTEGER PRIMARY KEY, name TEXT, names TEXT, dept TEXT, lat REAL, lon REAL,
                             nmention INTEGER, nfig INTEGER, fold TEXT);
         CREATE TABLE buildings(id INTEGER PRIMARY KEY, place INTEGER, name TEXT, kind TEXT, dedication TEXT,
@@ -78,10 +78,18 @@ def main(src, info_path, places_path, out):
     renumber(arts, os.path.join(os.path.dirname(__file__), "extras.tsv"))
     ids = {a["id"]: i + 1 for i, a in enumerate(arts)}  # ids follow alphabetical order
     fig_ids = {}
+    frozen = {}
+    for line in open(os.path.join(os.path.dirname(__file__), "figure_ids.tsv"), encoding="utf-8"):
+        if line.strip() and not line.startswith("#"):
+            i, n = line.rstrip("\n").split("\t"); frozen[n] = int(i)
+    taken = set(frozen.values())
 
     def fig_id(name):
+        """Its frozen id (pipeline/figure_ids.tsv), else the next one free: the ids never shift."""
         if name not in fig_ids:
-            fig_ids[name] = len(fig_ids) + 1
+            if name in frozen: fig_ids[name] = frozen[name]
+            else:
+                fig_ids[name] = max(taken) + 1; taken.add(fig_ids[name])
             ii = info.get(name) or info.get(name.replace("_", " ")) or {}
             db.execute("INSERT INTO figures VALUES (?,?,?,?)", (fig_ids[name], name, ii.get("width"), ii.get("height")))
         return fig_ids[name]

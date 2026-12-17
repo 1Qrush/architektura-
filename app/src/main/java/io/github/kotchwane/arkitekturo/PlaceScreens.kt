@@ -69,8 +69,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
-fun mentionsLabel(n: Int) = if (n == 1) "1 mention" else "$n mentions"
-fun drawingsLabel(n: Int) = if (n == 1) "1 dessin" else "$n dessins"
+fun mentionsLabel(n: Int) = count(n, "1 mention", "%d mentions")
+fun drawingsLabel(n: Int) = count(n, "1 dessin", "%d dessins")
 
 /** The places, A to Z, with "Autour de moi" on top: the location is asked for only when that button is tapped. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -138,22 +138,22 @@ private fun NearbyCard(state: NearbyState, onNearby: () -> Unit, onPlace: (Int) 
             NearbyState.Idle, NearbyState.Denied, NearbyState.Unavailable -> {
                 OutlinedButton(onClick = onNearby, modifier = pad) {
                     Icon(Icons.Filled.LocationOn, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp)); Text("Autour de moi")
+                    Spacer(Modifier.width(8.dp)); Text(tr("Autour de moi"))
                 }
                 Text(
                     when (state) {
-                        NearbyState.Denied -> "Sans l’accès à la position, chercher le lieu par son nom."
-                        NearbyState.Unavailable -> "Position introuvable pour le moment (localisation désactivée ?)."
-                        else -> "La position sert seulement à trier les lieux par distance ; elle ne quitte pas le téléphone."
+                        NearbyState.Denied -> tr("Sans l’accès à la position, chercher le lieu par son nom.")
+                        NearbyState.Unavailable -> tr("Position introuvable pour le moment (localisation désactivée ?).")
+                        else -> tr("La position sert seulement à trier les lieux par distance ; elle ne quitte pas le téléphone.")
                     },
                     style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = pad.padding(top = 4.dp),
                 )
             }
             NearbyState.Locating -> Row(pad, verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(12.dp)); Text("Recherche de la position…")
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(12.dp)); Text(tr("Recherche de la position…"))
             }
             is NearbyState.Found -> {
-                Text("Autour de moi", style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant, modifier = pad)
+                Text(tr("Autour de moi"), style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant, modifier = pad)
                 state.places.take(8).forEach { p -> PlaceRow(p) { onPlace(p.id) } }
                 HorizontalDivider(pad.padding(top = 8.dp), color = colors.outlineVariant)
             }

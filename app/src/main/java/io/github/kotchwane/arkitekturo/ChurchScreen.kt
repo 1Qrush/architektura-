@@ -43,9 +43,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** The generic church made for the app (church/index.html, built into assets/church by `make data`): his parts of
- *  the church on a drawing and a 3D model of our own, not his. The page opens his articles through [onArticle]. */
+ *  the church on a drawing and a 3D model of our own, not his. The page opens his articles through [onArticle], and
+ *  shows the first sentence of one ([introOf], from its French title) under a name touched on the model; in
+ *  Esperanto it shows the articles' Esperanto titles ([titleOf]). */
 @SuppressLint("SetJavaScriptEnabled")
-fun churchWebView(context: Context, onArticle: (String) -> Unit, onGone: () -> Unit): WebView = WebView(context).apply {
+fun churchWebView(context: Context, onArticle: (String) -> Unit, introOf: (String) -> String?, titleOf: (String) -> String?, onGone: () -> Unit): WebView = WebView(context).apply {
     settings.javaScriptEnabled = true
     // If the page's process dies (out of memory, graphics driver), only the page goes: without this, Android
     // closes the whole app with it. The caller makes a new one the next time the tab is shown.
@@ -68,10 +70,20 @@ fun churchWebView(context: Context, onArticle: (String) -> Unit, onGone: () -> U
     addJavascriptInterface(object {
         @JavascriptInterface fun article(title: String) { main.post { onArticle(title) } }
         @JavascriptInterface fun selected(on: Boolean) { main.post { chosen.value = on } }
+        // called on the page's thread: a read of the dictionary, answered at once
+        @JavascriptInterface fun intro(title: String): String = introOf(title) ?: ""
+        // the article's title in the language chosen ("" in French): the page names the articles by their French titles
+        @JavascriptInterface fun title(title: String): String = titleOf(title) ?: ""
+        // the page's own words in Esperanto (assets/eo.tsv), "" when it has none
+        @JavascriptInterface fun tr(fr: String): String = Lang.esperanto(fr) ?: ""
     }, "Arkitekturo")
     // diag: frame rate, quality level and graphics chip under the model, while we tune it for phones
-    loadUrl("file:///android_asset/church/index.html?app&theme=" + if (night) "dark" else "light")
+    loadUrl(churchUrl(night))
 }
+
+/** The page's address: the theme and the language it opens with. */
+private fun churchUrl(night: Boolean) =
+    "file:///android_asset/church/index.html?app&theme=" + (if (night) "dark" else "light") + if (Lang.eo) "&lang=eo" else ""
 
 /** The page under the home screen's bar ("En 3D"). The same WebView each time (kept by the caller), so the
  *  model is not rebuilt on coming back; [hidden] while another tab is shown, still attached (see IndexScreen). */
@@ -89,6 +101,13 @@ fun ChurchView(webView: WebView, modifier: Modifier, hidden: Boolean = false) {
     androidx.compose.runtime.LaunchedEffect(webView, dark) {
         webView.setBackgroundColor(android.graphics.Color.parseColor(if (dark) "#1A1613" else "#F6F0E3"))
         webView.evaluateJavascript("window.setTheme && setTheme('${if (dark) "dark" else "light"}')", null)
+    }
+    // The language chosen in À propos, changed while the page is there: the page opens again in it (its words are
+    // written once, at its start). Rare enough for the few seconds of a rebuild.
+    val eo = Lang.eo
+    androidx.compose.runtime.LaunchedEffect(webView, eo) {
+        val url = webView.url ?: return@LaunchedEffect   // still loading: it has the language in its address
+        if (url.contains("lang=eo") != eo) webView.loadUrl(churchUrl(Appearance.isDark(webView.context)))
     }
     // Its drawing and timers stop while another tab is shown.
     androidx.compose.runtime.DisposableEffect(webView) {

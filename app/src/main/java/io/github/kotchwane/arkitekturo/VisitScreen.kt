@@ -131,8 +131,8 @@ fun PlaceScreen(
     Column(Modifier.fillMaxSize().background(colors.background)) {
         TopAppBar(
             title = { Text(title, fontFamily = Garamond, fontSize = 22.sp, maxLines = 1) },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour") } },
-            actions = { HomeButton() },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Retour")) } },
+            actions = { SettingsButton(); HomeButton() },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background),
         )
         // Where each part begins in the list, for the chips.
@@ -148,7 +148,7 @@ fun PlaceScreen(
                         mentionsLabel(nm).takeIf { nm > 0 }, drawingsLabel(nf).takeIf { nf > 0 }).joinToString(" · ")
                     Text(sub, style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
                     if (b == null && place.otherNames.isNotEmpty()) Text(
-                        "Aussi écrit : " + place.otherNames.joinToString(", "),
+                        tr("Aussi écrit : ") + place.otherNames.joinToString(", "),
                         style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp),
                     )
                 }
@@ -158,7 +158,7 @@ fun PlaceScreen(
                 item(key = "buildings") {
                     // One row that scrolls sideways: Paris alone has some forty buildings.
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item { FilterChip(selected = building == null, onClick = { building = null }, label = { Text("Tout ${place.entry.name}") }) }
+                        item { FilterChip(selected = building == null, onClick = { building = null }, label = { Text(tr("Tout %s", place.entry.name)) }) }
                         items(place.buildings, key = { "b${it.id}" }) { x ->
                             FilterChip(
                                 selected = building == x.id, onClick = { building = if (building == x.id) null else x.id },
@@ -176,7 +176,7 @@ fun PlaceScreen(
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             items(sections, key = { "c${it.id}" }) { s ->
-                                AssistChip(onClick = { starts[s.id]?.let { scope.launch { listState.animateScrollToItem(it) } } }, label = { Text(s.name) })
+                                AssistChip(onClick = { starts[s.id]?.let { scope.launch { listState.animateScrollToItem(it) } } }, label = { Text(tr(s.name)) })
                             }
                         }
                         HorizontalDivider(color = colors.outlineVariant)
@@ -199,7 +199,7 @@ fun PlaceScreen(
                 if (s.mentions.size > ms.size) {
                     item(key = "mm${s.id}") {
                         TextButton(onClick = { openText = openText + s.id }, modifier = Modifier.padding(horizontal = 8.dp)) {
-                            Text("Lire les ${s.mentions.size - ms.size} autres passages")
+                            Text(tr("Lire les %d autres passages", s.mentions.size - ms.size))
                         }
                     }
                     n++
@@ -209,19 +209,19 @@ fun PlaceScreen(
             // of it, the user, 2026-12-12).
             val byArticle = sections.flatMap { it.mentions }.groupBy { it.article }.entries.sortedByDescending { it.value.size }.take(6)
             if (byArticle.isNotEmpty()) {
-                item(key = "understand") { BlockHead("Pour comprendre", "Les articles qui en parlent le plus") }
+                item(key = "understand") { BlockHead(tr("Pour comprendre"), tr("Les articles qui en parlent le plus")) }
                 items(byArticle, key = { "u${it.key}" }) { (a, list) ->
                     Row(
                         Modifier.fillMaxWidth().clickable { onMention(list.minWith(compareBy({ it.part }, { it.index }, { it.start }))) }.heightIn(min = 48.dp).padding(horizontal = 20.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(list.first().articleTitle + " ›", fontFamily = Garamond, fontSize = 20.sp, color = colors.primary, modifier = Modifier.weight(1f))
-                        Text(if (list.size == 1) "1 passage" else "${list.size} passages", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                        Text(count(list.size, "1 passage", "%d passages"), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
                     }
                 }
             }
             if (place.near.isNotEmpty()) {
-                item(key = "near") { BlockHead("Aux alentours", "Les lieux qu’il nomme, par distance") }
+                item(key = "near") { BlockHead(tr("Aux alentours"), tr("Les lieux qu’il nomme, par distance")) }
                 items(place.near, key = { "n${it.id}" }) { p -> PlaceRow(p) { onPlace(p.id) } }
             }
             item(key = "end") { Box(Modifier.navigationBarsPadding()) }
@@ -233,12 +233,12 @@ fun PlaceScreen(
 private fun PartHead(s: VisitPart) {
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 6.dp)) {
-        Text(s.name, fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 27.sp, lineHeight = 31.sp)
+        Text(tr(s.name), fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 27.sp, lineHeight = 31.sp)
         TitleRule()
         val meta = buildAnnotatedString {
             s.centuries.forEachIndexed { i, c -> if (i > 0) append(", "); appendWithCenturies(c) }
             val rest = listOfNotNull(
-                if (s.mentions.size == 1) "1 passage" else "${s.mentions.size} passages".takeIf { s.mentions.isNotEmpty() },
+                if (s.mentions.size == 1) tr("1 passage") else tr("%d passages", s.mentions.size).takeIf { s.mentions.isNotEmpty() },
                 drawingsLabel(s.figures.size).takeIf { s.figures.isNotEmpty() },
             )
             if (s.centuries.isNotEmpty() && rest.isNotEmpty()) append(" · ")
@@ -281,7 +281,7 @@ fun VisitFigure(f: PlaceFigure, paper: Paper, onOpen: () -> Unit, onText: () -> 
         Row(Modifier.clip(RoundedCornerShape(4.dp)).clickable(onClick = onText).padding(horizontal = 8.dp, vertical = 6.dp)) {
             Text(listOfNotNull(f.articleTitle, f.figure.number?.let { "fig. $it" }).joinToString(", "),
                 style = MaterialTheme.typography.labelLarge, color = colors.primary)
-            Text("  ·  Dans le texte ›", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+            Text("  ·  " + tr("Dans le texte") + " ›", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
         }
     }
 }
@@ -294,7 +294,7 @@ private fun Passage(m: Mention, century: String?, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 10.dp)) {
         Text(
             buildAnnotatedString {
-                if (m.part == 1) withStyle(SpanStyle(color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold)) { append("Note. ") }
+                if (m.part == 1) withStyle(SpanStyle(color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold)) { append(tr("Note. ")) }
                 val s = m.snippet; val a = m.hs.coerceIn(0, s.length); val e = m.he.coerceIn(a, s.length)
                 appendWithCenturies(s.substring(0, a))
                 withStyle(SpanStyle(color = colors.primary, fontWeight = FontWeight.SemiBold)) { append(s.substring(a, e)) }
@@ -312,15 +312,18 @@ private fun Passage(m: Mention, century: String?, onClick: () -> Unit) {
     }
 }
 
-private val CENTURY = Regex("\\b([XVI]+)(e|er)\\b")
+private val CENTURY = Regex("\\b([XVI]+)(e|er|(?=-a\\b))")
 
-/** "XIIIe siècle" as in the articles: the numeral in small capitals, the "e" raised. */
+/** "XIIIe siècle" as in the articles: the numeral in small capitals, the "e" raised (in Esperanto, "XIII-a"). */
 fun AnnotatedString.Builder.appendWithCenturies(text: String) {
     var i = 0
     for (m in CENTURY.findAll(text)) {
         append(text.substring(i, m.range.first))
         withStyle(SpanStyle(fontFeatureSettings = "smcp, c2sc")) { append(m.groupValues[1].lowercase()) }
-        withStyle(SpanStyle(baselineShift = BaselineShift.Superscript, fontSize = TextUnit(0.68f, TextUnitType.Em))) { append(m.groupValues[2]) }
+        // in Esperanto an ordinal, as eo.tsv writes them: "XIII-a" (already there when the text is Esperanto)
+        if (m.groupValues[2].isEmpty()) Unit
+        else if (Lang.eo) append("-a")
+        else withStyle(SpanStyle(baselineShift = BaselineShift.Superscript, fontSize = TextUnit(0.68f, TextUnitType.Em))) { append(m.groupValues[2]) }
         i = m.range.last + 1
     }
     append(text.substring(i))

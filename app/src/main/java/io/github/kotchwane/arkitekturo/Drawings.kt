@@ -84,7 +84,7 @@ fun Drawing(id: Int, width: Int, height: Int, maxWidth: Int, modifier: Modifier 
             colorFilter = Drawings.tint(paper))
     } else {
         Box(modifier.aspectRatio(ratio).background(paper.paper), contentAlignment = Alignment.Center) {
-            if (missing) Text("Dessin à venir", color = paper.ink.copy(alpha = 0.5f))
+            if (missing) Text(tr("Dessin à venir"), color = paper.ink.copy(alpha = 0.5f))
         }
     }
 }

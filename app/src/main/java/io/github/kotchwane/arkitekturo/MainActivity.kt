@@ -21,6 +21,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +42,7 @@ sealed interface Screen {
     data class Labels(val figure: Int) : Screen
     data object PartsMap : Screen
     data object About : Screen
+    data object Settings : Screen
 }
 
 class MainActivity : ComponentActivity() {
@@ -46,6 +50,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         Appearance.load(this)
+        Lang.load(this)
+        Esperanto.init(this)
         setContent { ArkitekturoTheme { App() } }
     }
 }
@@ -59,10 +65,12 @@ private fun App() {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
     }
-    val entries by produceState(emptyList<Entry>(), d) { value = withContext(Dispatchers.IO) { d.entries() } }
+    // in the language chosen (titles, order, captions…): read again when it changes
+    val eo = Lang.eo
+    val entries by produceState(emptyList<Entry>(), d, eo) { value = withContext(Dispatchers.IO) { d.entries(eo) } }
     val places by produceState(emptyList<PlaceEntry>(), d) { value = withContext(Dispatchers.IO) { d.places() } }
     val parts by produceState(emptyList<PartEntry>(), d) { value = withContext(Dispatchers.IO) { d.parts() } }
-    val labelled by produceState(emptyList<LabelledFigure>(), d) { value = withContext(Dispatchers.IO) { d.labelledFigures() } }
+    val labelled by produceState(emptyList<LabelledFigure>(), d, eo) { value = withContext(Dispatchers.IO) { d.labelledFigures(eo) } }
     val partsMap by produceState<PartsMap?>(null, d, parts) { value = if (parts.isEmpty()) null else withContext(Dispatchers.IO) { d.partsMap(parts) } }
     val partOf by produceState(emptyMap<Int, Pair<Int, Int>>(), d) { value = withContext(Dispatchers.IO) { d.articleParts() } }
     val partCache = remember { HashMap<Int, List<PartArticle>>() }
@@ -79,11 +87,14 @@ private fun App() {
     val open: (Int) -> Unit = { stack.add(Screen.Read(it)) }
     val openPlace: (Int) -> Unit = { stack.add(Screen.Place(it)) }
 
-    val byTitle = rememberUpdatedState(remember(entries) { entries.associate { it.title to it.id } })
+    // the 3D page names the articles by their French titles
+    val byTitle = rememberUpdatedState(remember(d) { d.idsByFrenchTitle() })
     // The generic church's page, made once and kept, so the 3D model is not rebuilt on coming back to it.
     var church by remember { mutableStateOf<android.webkit.WebView?>(null) }
     val churchView: () -> android.webkit.WebView = {
-        church ?: churchWebView(context, onArticle = { t -> byTitle.value[t]?.let { open(it) } }, onGone = { church = null }).also { church = it }
+        church ?: churchWebView(context, onArticle = { t -> byTitle.value[t]?.let { open(it) } },
+            introOf = { t -> byTitle.value[t]?.let { d.intro(it) } }, titleOf = { t -> if (Lang.eo) d.esperantoTitle(t) else null },
+            onGone = { church = null }).also { church = it }
     }
     // Made in the background once the home screen is up, so that the 3D tab opens at once: starting a web view,
     // reading three.js and building the model take several seconds on a phone. It is given the screen's size so
@@ -97,7 +108,11 @@ private fun App() {
             layout(0, 0, m.widthPixels, m.heightPixels)
         }
     }
-    val goHome: () -> Unit = { while (stack.size > 1) pop() }
+    // the home button: back to the home screen, on its first tab ("Où regarder"), at the top
+    var homes by rememberSaveable { mutableIntStateOf(0) }
+    val goHome: () -> Unit = { while (stack.size > 1) pop(); homes++ }
+    // one settings screen at most: from À propos (opened from it), the gear goes back to it
+    val openSettings: () -> Unit = { if (Screen.Settings in stack) { while (stack.last() != Screen.Settings) pop() } else stack.add(Screen.Settings) }
     // From a drawing to the place in the text it comes from: back to the article if it is just below
     // (through its gallery), now opened at the drawing; otherwise the article opens on top.
     val inTextAt: (article: Int, focus: Focus) -> Unit = { a, focus ->
@@ -109,14 +124,15 @@ private fun App() {
         stack.add(Screen.Read(a, focus))
     }
     val inText: (article: Int, figure: Int) -> Unit = { a, f -> inTextAt(a, Focus(2, f, 0, 0)) }
-    CompositionLocalProvider(LocalGoHome provides goHome) {
+    CompositionLocalProvider(LocalGoHome provides goHome, LocalOpenSettings provides openSettings) {
     saved.SaveableStateProvider(keyOf(stack.lastIndex)) {
     when (top) {
         Screen.Index -> IndexScreen(d, entries, places, partsMap, parts, labelled, open, onPartsMap = { stack.add(Screen.PartsMap) },
             onPart = { p -> stack.add(Screen.Part(p.id)) }, churchView = churchView, churchReady = church != null,
             onLabelled = { stack.add(Screen.Labels(it.figure.id)) }, onPlace = { p, b -> stack.add(Screen.Place(p, b)) },
-            onAbout = { stack.add(Screen.About) })
+            onAbout = openSettings, homes = homes)
         Screen.About -> AboutScreen(onBack = back)
+        Screen.Settings -> SettingsScreen(onBack = back, onAbout = { stack.add(Screen.About) })
         is Screen.Read -> WithArticle(d, articles, top.article) { a, mentions ->
             ArticleScreen(a, mentions, top.focus, onBack = back, onOpen = open,
                 onFigure = { stack.add(Screen.Figure(a.id, it)) }, onGallery = { stack.add(Screen.Gallery(a.id)) }, onPlace = openPlace)
@@ -137,9 +153,10 @@ private fun App() {
                 onFigure = { b, f -> stack.add(Screen.PlaceFigure(p.entry.id, b, f)) }, onText = inText, onArticle = open, onPlace = openPlace)
         }
         is Screen.Part -> parts.firstOrNull { it.id == top.part }?.let { part ->
-            var list by remember(part.id) { mutableStateOf(partCache[part.id]) }
-            LaunchedEffect(part.id) {
-                if (list == null) list = withContext(Dispatchers.IO) { d.partArticles(part.id) }.also { partCache[part.id] = it }
+            val key = if (eo) -part.id else part.id
+            var list by remember(key) { mutableStateOf(partCache[key]) }
+            LaunchedEffect(key) {
+                if (list == null) list = withContext(Dispatchers.IO) { d.partArticles(part.id, eo) }.also { partCache[key] = it }
             }
             PartScreen(part, list, onBack = back, onArticle = open, onFigure = { a, f -> stack.add(Screen.Figure(a, f)) }, onText = inText)
         }
@@ -163,9 +180,17 @@ private fun WithArticle(
     d: Dictionary, cache: HashMap<Int, Pair<Article, List<TextMention>>>, id: Int,
     content: @Composable (Article, List<TextMention>) -> Unit,
 ) {
-    var loaded by remember(id) { mutableStateOf(cache[id]) }
-    LaunchedEffect(id) {
-        if (loaded == null) loaded = withContext(Dispatchers.IO) { d.article(id) to d.textMentions(id) }.also { cache[id] = it }
+    // In Esperanto, the translated article when there is one (kept apart: the key is negative), without the places
+    // found in his French (their positions are in his text)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val eo = Lang.eo && Esperanto.has(id)
+    val key = if (eo) -id else id
+    var loaded by remember(key) { mutableStateOf(cache[key]) }
+    LaunchedEffect(key) {
+        if (loaded == null) loaded = withContext(Dispatchers.IO) {
+            val a = d.article(id, eo)
+            if (eo) (Esperanto.article(context, a) ?: a) to emptyList() else a to d.textMentions(id)
+        }.also { cache[key] = it }
     }
     val l = loaded
     if (l == null) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding())
@@ -174,9 +199,12 @@ private fun WithArticle(
 
 @Composable
 private fun WithPlace(d: Dictionary, cache: HashMap<Int, Place>, id: Int, content: @Composable (Place) -> Unit) {
-    var place by remember(id) { mutableStateOf(cache[id]) }
-    LaunchedEffect(id) {
-        if (place == null) place = withContext(Dispatchers.IO) { d.place(id) }.also { cache[id] = it }
+    // kept apart in Esperanto (negative key): its articles' titles, captions and sentences are in Esperanto
+    val eo = Lang.eo
+    val key = if (eo) -id else id
+    var place by remember(key) { mutableStateOf(cache[key]) }
+    LaunchedEffect(key) {
+        if (place == null) place = withContext(Dispatchers.IO) { d.place(id, eo) }.also { cache[key] = it }
     }
     val p = place
     if (p == null) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding())

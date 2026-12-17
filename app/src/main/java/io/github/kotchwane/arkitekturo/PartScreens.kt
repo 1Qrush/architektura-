@@ -55,15 +55,15 @@ fun PartScreen(
     val paper = LocalPaper.current
     Column(Modifier.fillMaxSize().background(colors.background)) {
         TopAppBar(
-            title = { Text(part.name, fontFamily = Garamond, fontSize = 22.sp, maxLines = 1) },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour") } },
-            actions = { HomeButton() },
+            title = { Text(tr(part.name), fontFamily = Garamond, fontSize = 22.sp, maxLines = 1) },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Retour")) } },
+            actions = { SettingsButton(); HomeButton() },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background),
         )
         LazyColumn(Modifier.fillMaxSize(), contentPadding = endPadding()) {
             item(key = "count") {
                 Text(
-                    (if (part.articles == 1) "1 article" else "${part.articles} articles") + " · " + drawingsLabel(part.drawings),
+                    count(part.articles, "1 article", "%d articles") + " · " + drawingsLabel(part.drawings),
                     style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                 )

@@ -11,7 +11,7 @@ churches, with the architect who studied and restored so many of them: Eugène V
 française du XIe au XVIe siècle* (1854–1868). In front of a portal, a vault or a capital, find what it is called, how
 it was built, when, and where else to see it, in his words and his drawings.
 
-The app is in French, like the *Dictionnaire*.
+The app is in French, like the *Dictionnaire*, and in Esperanto.
 
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="160" alt="Où regarder: his ideal cathedral, its parts to touch">
@@ -21,6 +21,11 @@ The app is in French, like the *Dictionnaire*.
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="160" alt="Inside the church in 3D">
 </p>
 
+<p align="center">
+  <a href="https://f-droid.org/packages/io.github.kotchwane.arkitekturo/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" height="80" alt="Get it on F-Droid"></a>
+</p>
+<p align="center">Or download the APK from the <a href="https://github.com/kotchwane/Arkitekturo/releases/latest">GitHub releases</a>.</p>
+
 ## What it does
 
 - **Où regarder** — explore a church by its parts. Touch a portal, a rose window or a flying buttress on his ideal
@@ -29,9 +34,11 @@ The app is in French, like the *Dictionnaire*.
   place has its own page: his drawings of it first, grouped by part of the church in the order of a visit, each
   with the sentence that calls it, then everything he says about it. "Autour de moi" sorts the places by
   distance.
-- **Articles** — the whole *Dictionnaire*: its 497 articles and 3,204 drawings, with the links between articles,
+- **Articles** — the whole *Dictionnaire*: its 497 articles and 3,207 drawings, with the links between articles,
   full-text search, and the letters engraved on the drawings (A, B, b′…) linked both ways with the text that
   explains them.
+- **In Esperanto** — the app and all 497 articles translated, to choose in Réglages (settings); a long press on a
+  sentence shows the original. His Latin and Old French quotations are translated, in French as in Esperanto.
 - **En 3D** — a church after his ideal cathedral, to turn around and walk into: touching one of its parts opens
   its article.
 
