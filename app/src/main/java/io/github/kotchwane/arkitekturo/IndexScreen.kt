@@ -102,9 +102,10 @@ fun IndexScreen(
         placeHits = p; hits = a
     }
     val listState = rememberLazyListState()
-    // New results start at the top. (They have keys of their own: with the articles' keys, the list kept the article
-    // the reader had jumped to in place, and jumped about among the results at each letter typed.)
-    LaunchedEffect(hits, placeHits) { if (query.isNotBlank()) listState.scrollToItem(1) }
+    // New results start at the top, right under the bar. (They have keys of their own: with the articles' keys, the
+    // list kept the article the reader had jumped to in place, and jumped about among the results at each letter.)
+    // Searching, the title is not in the list (see "hero" below): the bar is its item 0.
+    LaunchedEffect(hits, placeHits) { if (query.isNotBlank()) listState.scrollToItem(0) }
     // in Esperanto, the letters of the Esperanto alphabet (Ĉ after C), given with each entry
     val byLetter = remember(entries) { entries.groupBy { it.group ?: Dictionary.fold(it.title).first().uppercaseChar() } }
     val placesByLetter = remember(places) { places.groupBy { Dictionary.fold(it.name).first().uppercaseChar() } }
@@ -123,7 +124,7 @@ fun IndexScreen(
         if (tab != shownTab) {
             if (!carry) field = TextFieldValue()
             carry = false
-            if (listState.firstVisibleItemIndex >= 1) listState.scrollToItem(1)
+            if (searching) listState.scrollToItem(0) else if (listState.firstVisibleItemIndex >= 1) listState.scrollToItem(1)
         }
         shownTab = tab
     }
@@ -153,7 +154,7 @@ fun IndexScreen(
                 value = field, singleLine = true,
                 // a search starting far down a list: to the top in the same frame as the list changes, or the
                 // bar, pinned there, was made again and lost the focus (the keyboard closed after one letter)
-                onValueChange = { if (field.text.isBlank() && it.text.isNotBlank()) listState.requestScrollToItem(1); field = it },
+                onValueChange = { if (field.text.isBlank() && it.text.isNotBlank()) listState.requestScrollToItem(0); field = it },
                 modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp),
                 placeholder = { Text(if (tab == 1) tr("Chercher une ville, une église…") else tr("Chercher dans les articles…"), maxLines = 1) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
@@ -192,11 +193,11 @@ fun IndexScreen(
     }
     if (!showChurch) LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(), state = listState, contentPadding = endPadding()) {
         // (searching, the list scrolls so that the results come right under the field)
-        item(key = "hero") {
-            // Only the title: "Où regarder" opens on the drawing of his cathedral, and a band of it above the other
-            // tabs made them jump when chosen.
-            Hero(onAbout)
-        }
+        // Only the title: "Où regarder" opens on the drawing of his cathedral, and a band of it above the other tabs
+        // made them jump when chosen. Not while searching: with the title above the bar, the list kept finding ways
+        // back to its top as the reader typed (three times fixed, three times back: see SearchStaysTest). With nothing
+        // above the bar, there is no top to fall back to.
+        if (!searching) item(key = "hero") { Hero(onAbout) }
         stickyHeader(key = "bar") { bar(false) }
         when {
             tab == 2 && !searching -> {
@@ -287,10 +288,14 @@ private fun EntryRow(e: Entry, onClick: () -> Unit) {
     }
 }
 
+/** The snippets, one at a time: the rows on the screen all asked at once, each with a whole article in memory. */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+private val SNIPPETS = Dispatchers.IO.limitedParallelism(1)
+
 @Composable
 private fun HitRow(hit: Hit, snippetOf: (Hit) -> String?, onClick: () -> Unit) {
     // a match in the text: its snippet, cut from the article once the row is shown (the index has no copy of the text)
-    val snippet by produceState(hit.snippet, hit) { if (hit.terms != null) value = withContext(Dispatchers.IO) { snippetOf(hit) } }
+    val snippet by produceState(hit.snippet, hit) { if (hit.terms != null) value = withContext(SNIPPETS) { snippetOf(hit) } }
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 10.dp)) {
         Text(hit.title, fontFamily = Garamond, fontSize = 20.sp, fontWeight = FontWeight.Medium)
         snippet?.let { s ->

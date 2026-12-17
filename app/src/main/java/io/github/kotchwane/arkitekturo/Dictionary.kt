@@ -273,7 +273,7 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
     }
 
     private val texts = object : LinkedHashMap<Pair<Boolean, Int>, String>(64, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<Boolean, Int>, String>?) = size > 40
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<Boolean, Int>, String>?) = size > 12
     }
 
     /** The text searched of an article (French, or Esperanto from its translation), as the index was given it. */
@@ -548,34 +548,45 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
          */
         internal fun snippetOf(text: String, terms: List<String>, size: Int = 14): String? {
             val keys = terms.map { fold(it) }
-            val words = Regex("[\\p{L}\\p{N}]+").findAll(text).toList()
-            if (words.isEmpty()) return null
-            val hit = IntArray(words.size) { i ->
-                val w = fold(words[i].value)
-                keys.indices.firstOrNull { k -> if (k == keys.lastIndex) w.startsWith(keys[k]) else w == keys[k] } ?: -1
+            // The words, by hand: Regex.findAll copies the whole text at every word found (Android's ICU matcher), and
+            // on the longest articles, a few rows at once filled the memory and the app was killed.
+            val starts = ArrayList<Int>(); val ends = ArrayList<Int>(); val hits = ArrayList<Int>()
+            var i = 0
+            while (i < text.length) {
+                if (!Character.isLetterOrDigit(text[i])) { i++; continue }
+                val st = i
+                while (i < text.length && Character.isLetterOrDigit(text[i])) i++
+                val w = fold(text.substring(st, i))
+                starts.add(st); ends.add(i)
+                hits.add(keys.indices.firstOrNull { k -> if (k == keys.lastIndex) w.startsWith(keys[k]) else w == keys[k] } ?: -1)
             }
+            val n = starts.size
+            if (n == 0) return null
             var best = -1; var bestScore = -1
-            for (m in hit.indices) {
-                if (hit[m] < 0) continue
-                val s = (m - 3).coerceIn(0, maxOf(0, words.size - size))
-                val inside = (s until minOf(words.size, s + size)).filter { hit[it] >= 0 }
-                val score = inside.map { hit[it] }.distinct().size * 1000 + inside.size
+            val seen = BooleanArray(keys.size)
+            for (m in 0 until n) {
+                if (hits[m] < 0) continue
+                val s = (m - 3).coerceIn(0, maxOf(0, n - size))
+                seen.fill(false); var inside = 0
+                for (j in s until minOf(n, s + size)) if (hits[j] >= 0) { inside++; seen[hits[j]] = true }
+                val score = seen.count { it } * 1000 + inside
                 if (score > bestScore) { best = s; bestScore = score }
                 if (bestScore >= keys.size * 1000 + size) break
             }
             if (best < 0) return null
-            val end = minOf(words.size, best + size) - 1
+            val end = minOf(n, best + size) - 1
             return buildString {
                 if (best > 0) append('…')
-                var at = if (best > 0) words[best].range.first else 0
-                for (i in best..end) {
-                    append(text, at, words[i].range.first)
-                    if (hit[i] >= 0) append('«').append(words[i].value).append('»') else append(words[i].value)
-                    at = words[i].range.last + 1
+                var at = if (best > 0) starts[best] else 0
+                for (j in best..end) {
+                    append(text, at, starts[j])
+                    if (hits[j] >= 0) append('«').append(text, starts[j], ends[j]).append('»') else append(text, starts[j], ends[j])
+                    at = ends[j]
                 }
-                if (end < words.lastIndex) append('…') else append(text, at, text.length)
-            }.replace(Regex("\\s+"), " ").trim()
+                if (end < n - 1) append('…') else append(text, at, text.length)
+            }.replace(SPACES, " ").trim()
         }
+        private val SPACES = Regex("\\s+")
 
         private const val ASSET = "dictionnaire.db"
         private const val EO_ASSET = "eo.db"
@@ -590,8 +601,9 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
         }
 
         fun fold(s: String): String =
-            Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
-                .replace("œ", "oe").replace("æ", "ae")
+            if (s.all { it < '\u0080' }) s.lowercase()   // most words: no accents to take off, and much faster
+            else Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(MARKS, "").replace("œ", "oe").replace("æ", "ae")
+        private val MARKS = Regex("\\p{Mn}+")
 
         /** Copies the databases out of the APK when this version of the app hasn't yet. Slow: not on the main thread. */
         fun open(context: Context): Dictionary {
