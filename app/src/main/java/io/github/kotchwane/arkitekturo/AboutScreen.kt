@@ -92,8 +92,11 @@ private val CREDITS = listOf(
     ),
     Credit(
         "La typographie",
-        listOf("EB Garamond, de Georg Duffner et Octavio Pardo (©\u00A0The EB Garamond Project Authors), sous licence SIL Open Font License 1.1."),
-        licence = "OFL-EBGaramond.txt",
+        listOf(
+            "EB Garamond, de Georg Duffner et Octavio Pardo (©\u00A0The EB Garamond Project Authors), sous licence SIL Open Font License 1.1.",
+            "Pour les articles, au choix : Literata (©\u00A0The Literata Project Authors) et Source Sans 3 (©\u00A0Adobe), sous la même licence.",
+        ),
+        licence = "OFL-fonts.txt",
     ),
     Credit(
         "Le code source",

@@ -83,8 +83,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
-private val Reading = TextStyle(
-    fontFamily = Garamond, fontSize = 19.sp, lineHeight = 28.sp,
+/** The articles' text, in the font chosen in Réglages (read in composition, so a change redraws it). */
+private val Reading: TextStyle get() = TextStyle(
+    fontFamily = Appearance.readingFont, fontSize = 19.sp, lineHeight = 28.sp,
     hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph, textAlign = TextAlign.Start,
 )
 
