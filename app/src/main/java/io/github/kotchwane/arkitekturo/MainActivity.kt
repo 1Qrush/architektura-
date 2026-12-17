@@ -21,6 +21,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -105,7 +108,9 @@ private fun App() {
             layout(0, 0, m.widthPixels, m.heightPixels)
         }
     }
-    val goHome: () -> Unit = { while (stack.size > 1) pop() }
+    // the home button: back to the home screen, on its first tab ("Où regarder"), at the top
+    var homes by rememberSaveable { mutableIntStateOf(0) }
+    val goHome: () -> Unit = { while (stack.size > 1) pop(); homes++ }
     // one settings screen at most: from À propos (opened from it), the gear goes back to it
     val openSettings: () -> Unit = { if (Screen.Settings in stack) { while (stack.last() != Screen.Settings) pop() } else stack.add(Screen.Settings) }
     // From a drawing to the place in the text it comes from: back to the article if it is just below
@@ -125,7 +130,7 @@ private fun App() {
         Screen.Index -> IndexScreen(d, entries, places, partsMap, parts, labelled, open, onPartsMap = { stack.add(Screen.PartsMap) },
             onPart = { p -> stack.add(Screen.Part(p.id)) }, churchView = churchView, churchReady = church != null,
             onLabelled = { stack.add(Screen.Labels(it.figure.id)) }, onPlace = { p, b -> stack.add(Screen.Place(p, b)) },
-            onAbout = openSettings)
+            onAbout = openSettings, homes = homes)
         Screen.About -> AboutScreen(onBack = back)
         Screen.Settings -> SettingsScreen(onBack = back, onAbout = { stack.add(Screen.About) })
         is Screen.Read -> WithArticle(d, articles, top.article) { a, mentions ->

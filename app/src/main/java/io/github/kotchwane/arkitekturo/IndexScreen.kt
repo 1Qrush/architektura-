@@ -88,6 +88,7 @@ fun IndexScreen(
     onLabelled: (LabelledFigure) -> Unit,
     onPlace: (place: Int, building: Int?) -> Unit,
     onAbout: () -> Unit,
+    homes: Int = 0,
 ) {
     // the text with its cursor: once the list has scrolled, the field is in the pinned header, made again when the
     // results replace the list; with the text alone, it came back with the cursor at the start ("m", "a" gave "am")
@@ -131,6 +132,15 @@ fun IndexScreen(
             if (searching) listState.scrollToItem(0) else if (listState.firstVisibleItemIndex >= 1) listState.scrollToItem(1)
         }
         shownTab = tab
+    }
+    // The home button pressed (on any screen above this one): "Où regarder", from the top, no search.
+    var homesSeen by rememberSaveable { mutableIntStateOf(homes) }
+    LaunchedEffect(homes) {
+        if (homes != homesSeen) {
+            homesSeen = homes
+            field = TextFieldValue(); tab = 2; shownTab = 2
+            listState.scrollToItem(0)
+        }
     }
     // back clears the search first
     BackHandler(enabled = searching) { field = TextFieldValue() }
