@@ -23,7 +23,7 @@ ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest
 
 | Test | What it guards |
 |---|---|
-| `SearchStaysTest` | In Articles, a letter chosen, then a search typed: the list must not slide back up to the title. This bug came back three times (2026-12-11, 12-12, 12-17), each after a change to the home screen. |
+| `SearchStaysTest` | In Articles, a letter chosen, then the search field tapped (and a wait, the keyboard opening), then a search typed: the list must not slide back up to the title. This bug came back four times (2026-12-11, 12-12, 12-17 twice), each after a change to the home screen. |
 
 **Run the UI tests after every change to the home screen** (`IndexScreen.kt`: the list, the bar, the tabs, the
 search field, the title) and before every release.

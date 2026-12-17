@@ -1,5 +1,9 @@
 package io.github.kotchwane.arkitekturo
 
+import androidx.compose.ui.relocation.BringIntoViewModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -142,7 +146,8 @@ fun IndexScreen(
     val showChurch = tab == 3
     // church: the bar above the 3D view (the tabs only: the view keeps one size, see below)
     val bar: @Composable (church: Boolean) -> Unit = { church ->
-        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).onSizeChanged { if (!church) barHeight = it.height }) {
+        // (no scrolling for the field: see NoBringIntoView)
+        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).then(NoBringIntoView).onSizeChanged { if (!church) barHeight = it.height }) {
             PrimaryTabRow(selectedTabIndex = listOf(2, 0, 1, 3).indexOf(tab), containerColor = MaterialTheme.colorScheme.background) {
                 HomeTab(tr("Où regarder"), tab == 2) { tab = 2 }
                 HomeTab(tr("Articles"), tab == 0) { tab = 0 }
@@ -286,6 +291,22 @@ private fun EntryRow(e: Entry, onClick: () -> Unit) {
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/**
+ * The bar is pinned on the screen, so it never needs scrolling into view. But with the keyboard opening, the search
+ * field asked the list to show it, and the list scrolled to where the bar really is: its top, under the title. After a
+ * jump to a letter, tapping the field slid the list all the way back up (the bug that came back three times).
+ */
+private class NoBringIntoViewNode : Modifier.Node(), BringIntoViewModifierNode {
+    override suspend fun bringIntoView(childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?) {}
+}
+
+private object NoBringIntoView : ModifierNodeElement<NoBringIntoViewNode>() {
+    override fun create() = NoBringIntoViewNode()
+    override fun update(node: NoBringIntoViewNode) {}
+    override fun equals(other: Any?) = other === this
+    override fun hashCode() = 0x5ca1e
 }
 
 /** The snippets, one at a time: the rows on the screen all asked at once, each with a whole article in memory. */
