@@ -1,0 +1,152 @@
+"""The translations of his Latin and Old French quotes, for the app: perso/quotes/out-*.jsonl → app/src/main/assets/quotes.json.
+
+Ours, not his: the app shows them behind a "trad." mark, in a panel that says so. Latin: French and Esperanto; Old
+French: Esperanto only. Each quote must be found, as given, in its paragraph or note, in French and in the Esperanto
+article (where the quotes stay as printed); the misses are listed and left out.
+
+    python3 -I pipeline/build_quotes.py
+"""
+import difflib
+import glob
+import json
+import os
+import sqlite3
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DB = os.path.join(ROOT, 'app/src/main/assets/dictionnaire.db')
+EO = os.path.join(ROOT, 'app/src/main/assets/eo/articles')
+OUT = os.path.join(ROOT, 'app/src/main/assets/quotes.json')
+
+
+def plain(spans):
+    """A paragraph's text without its note calls, as the app searches it."""
+    return ''.join(s.get('x', '') for s in spans if not s.get('n'))
+
+
+def parts(blocks, notes):
+    return {('b', i): plain(b['s']) for i, b in enumerate(blocks) if b.get('s')} | {('n', i): plain(n) for i, n in enumerate(notes)}
+
+
+def anchor(quote, text):
+    """The shortest end of the quote, after its last bracket, found once in the text (at least 12 characters)."""
+    end = quote.rstrip(' .,;:…»')
+    end = end[end.rfind(')') + 1:] if ')' in end else end
+    for n in range(12, len(end) + 1):
+        t = end[-n:]
+        if text.count(t) == 1:
+            return t
+        if text.count(t) == 0:
+            break
+    return aligned(quote, text)
+
+
+def aligned(quote, text):
+    """Where the quote ends in a text that differs from it a little (a gloss translated, a misprint corrected): from
+    the last stretch they share, then the text's own end, as an anchor found once in it."""
+    m = difflib.SequenceMatcher(None, quote, text, autojunk=False)
+    blocks = [b for b in m.get_matching_blocks() if b.size >= 8]
+    if not blocks or sum(b.size for b in blocks) < .6 * len(quote):
+        return None
+    b = blocks[-1]
+    a_end, end = b.a + b.size, b.b + b.size
+    rest = quote[a_end:]
+    if ')' in rest:
+        close = text.find(')', end)
+        end = close + 1 if close >= 0 else end
+    else:
+        end = min(len(text), end + len(rest.rstrip(' .,;:…»')))
+    for n in range(12, end + 1):
+        if text.count(text[end - n:end]) == 1:
+            return text[end - n:end]
+    return None
+
+
+def to_passage_end(out, db):
+    """A quote in verse printed one line a paragraph: its mark after the passage's last line (the translation covers
+    the passage), when the lines between are short and carry no other quote. The passage: up to the paragraph that
+    closes the guillemet opened before it."""
+    moved = []
+    for a, qs in out.items():
+        blocks = json.loads(db.execute('SELECT blocks FROM articles WHERE id = ?', (int(a),)).fetchone()[0])
+        p = os.path.join(EO, f'{a}.json')
+        eo_blocks = json.load(open(p, encoding='utf-8'))['blocks'] if os.path.exists(p) else None
+        texts = [plain(b['s']) if b.get('t') == 'p' and b.get('s') else None for b in blocks]
+        taken = {q['i'] for q in qs if q['k'] == 'b'}
+        for q in qs:
+            if q['k'] != 'b' or '»' in texts[q['i']][texts[q['i']].find(q['q']) + len(q['q']):]:
+                continue
+            # inside a guillemet still open at the quote's end?
+            before = '\n'.join(t or '' for t in texts[max(0, q['i'] - 60):q['i']]) + texts[q['i']][:texts[q['i']].find(q['q']) + len(q['q'])]
+            if before.rfind('«') <= before.rfind('»'):
+                continue
+            j = q['i'] + 1
+            while j < len(texts) and j - q['i'] < 40 and texts[j] is not None and len(texts[j]) < 160 and '»' not in texts[j] and j not in taken:
+                j += 1
+            if j >= len(texts) or texts[j] is None or '»' not in texts[j] or j in taken or len(texts[j]) >= 160:
+                continue
+            last = texts[j][:texts[j].find('»')].rstrip(' \u00a0\u202f')
+            if len(last) < 4:
+                continue
+            new = last[-min(len(last), 40):]
+            eo_new = None
+            if eo_blocks is not None:
+                et = plain(eo_blocks[j]['s']) if eo_blocks[j].get('s') else ''
+                if new not in et:
+                    e = et[:et.find('»')].rstrip(' \u00a0\u202f') if '»' in et else ''
+                    if len(e) < 4:
+                        continue
+                    eo_new = e[-min(len(e), 40):]
+            moved.append(f"{a} b{q['i']} → b{j}")
+            q['i'], q['q'] = j, new
+            q.pop('qe', None)
+            if eo_new:
+                q['qe'] = eo_new
+            taken.add(j)
+    return moved
+
+
+def main():
+    db = sqlite3.connect(DB)
+    fr_cache, eo_cache = {}, {}
+    out, misses, count = {}, [], {'la': 0, 'fro': 0}
+    for path in sorted(glob.glob(os.path.join(ROOT, 'perso/quotes/out-*.jsonl'))):
+        for line in open(path, encoding='utf-8'):
+            if not line.strip():
+                continue
+            q = json.loads(line)
+            a = q['id']
+            if a not in fr_cache:
+                b, n = db.execute('SELECT blocks, notes FROM articles WHERE id = ?', (a,)).fetchone()
+                fr_cache[a] = parts(json.loads(b), json.loads(n or '[]'))
+                p = os.path.join(EO, f'{a}.json')
+                o = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else None
+                eo_cache[a] = parts(o['blocks'], o['notes']) if o else {}
+            key = (q['kind'], q['i'])
+            if q['quote'] not in fr_cache[a].get(key, ''):
+                misses.append(f"{a} {key}: not in the French: {q['quote'][:70]}")
+                continue
+            entry = {'k': q['kind'], 'i': q['i'], 'q': q['quote'], 'l': q['lang'], 'fr': q.get('fr', '') if q['lang'] == 'la' else '', 'eo': q['eo']}
+            eo_text = eo_cache[a].get(key, '')
+            if eo_cache[a] and q['quote'] not in eo_text:
+                # the Esperanto article translates his glosses in brackets and corrects some misprints: its end then
+                tail = anchor(q['quote'], eo_text)
+                if tail is None:
+                    misses.append(f"{a} {key}: not in the Esperanto (the French only): {q['quote'][-70:]}")
+                    if q['lang'] != 'la':
+                        continue
+                else:
+                    entry['qe'] = tail
+            out.setdefault(str(a), []).append(entry)
+            count[q['lang']] += 1
+    moved = to_passage_end(out, db)
+    with open(OUT, 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    print(f"{count['la']} Latin, {count['fro']} Old French, in {len(out)} articles → {os.path.relpath(OUT, ROOT)}")
+    for m in moved:
+        print('  moved', m)
+    for m in misses:
+        print('  miss', m)
+
+
+if __name__ == '__main__':
+    main()
