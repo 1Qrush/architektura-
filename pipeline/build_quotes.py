@@ -145,12 +145,13 @@ def build_notes():
         for n in notes:
             if n['lang'] != 'eo':
                 continue
-            pat = re.compile(r'\b' + re.escape(n['stem']) + r'\w*', re.I)
+            pat = re.compile(r'\b' + (n['pattern'] if 'pattern' in n else re.escape(n['stem']) + r'\w*'), re.I)
             for k, i, t in seq:
                 m = pat.search(t)
                 if m:
                     out.setdefault(a, []).append({'k': k, 'i': i, 'q': m.group(0), 'l': 'eo', 't': n['text']})
-                    count[n['stem']] = count.get(n['stem'], 0) + 1
+                    key = n.get('stem') or n['pattern']
+                    count[key] = count.get(key, 0) + 1
                     break
     with open(NOTES_OUT, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))

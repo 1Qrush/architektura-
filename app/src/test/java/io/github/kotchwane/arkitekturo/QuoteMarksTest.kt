@@ -48,7 +48,7 @@ class QuoteMarksTest {
         val q = QuoteMarks.of(s, listOf(quote("hac visa luce"), note), eo = true)!!
         val afterWord = t.indexOf("ĥortribuno") + "ĥortribuno".length
         val afterQuote = t.indexOf("»") + 1
-        val rim = "\u2009rim.".length
+        val rim = "\u202Frim.".length
         assertEquals(afterWord, q.shown(afterWord - 1) + 1)          // before the first mark
         assertEquals(afterWord + rim, q.shown(afterWord))
         assertEquals(afterQuote + rim + m, q.shown(afterQuote))

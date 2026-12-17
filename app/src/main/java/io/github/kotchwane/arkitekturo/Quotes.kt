@@ -21,7 +21,7 @@ sealed interface Added {
     val index: Int
     /** The text it follows in the text shown, or null when it is not shown in that language */
     fun anchor(eo: Boolean): String?
-    /** The mark, after a thin space */
+    /** The mark, after a narrow no-break space (it stays on the line of its word) */
     fun mark(eo: Boolean): String
 }
 
@@ -46,10 +46,10 @@ data class Quote(
 /** A translator's note on a word of the translation (why this word): in its language only, after [text]. */
 data class TranslatorNote(override val note: Boolean, override val index: Int, val text: String, val eo: Boolean, val body: String) : Added {
     override fun anchor(eo: Boolean): String? = text.takeIf { eo == this.eo }
-    override fun mark(eo: Boolean) = if (eo) "\u2009rim." else "\u2009N.d.T."
+    override fun mark(eo: Boolean) = if (eo) "\u202Frim." else "\u202FN.d.T."
 }
 
-private const val TRAD = "\u2009trad."
+private const val TRAD = "\u202Ftrad."
 
 object Quotes {
     @Volatile private var all: Map<Int, List<Added>>? = null
