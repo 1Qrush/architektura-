@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sqlite3
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB = os.path.join(ROOT, 'app/src/main/assets/dictionnaire.db')
@@ -65,6 +66,14 @@ def aligned(quote, text):
     return None
 
 
+# Where a passage ends when the guillemets do not say it (checked by hand against the translation): article, block
+# of the quote → block of the passage's last line. 35 b199 stops at b202: b204–207 belong to the quote on b208.
+PASSAGE_END = {
+    (35, 191): 194, (35, 199): 202, (35, 208): 212, (35, 217): 232, (35, 235): 237, (467, 4): 7, (140, 325): 326,
+    (32, 17): 18, (242, 30): 32, (242, 155): 158, (444, 115): 127, (261, 2): 6, (289, 39): 40,
+}
+
+
 def to_passage_end(out, db):
     """A quote in verse printed one line a paragraph: its mark after the passage's last line (the translation covers
     the passage), when the lines between are short and carry no other quote. The passage: up to the paragraph that
@@ -77,7 +86,17 @@ def to_passage_end(out, db):
         texts = [plain(b['s']) if b.get('t') == 'p' and b.get('s') else None for b in blocks]
         taken = {q['i'] for q in qs if q['k'] == 'b'}
         for q in qs:
-            if q['k'] != 'b' or '»' in texts[q['i']][texts[q['i']].find(q['q']) + len(q['q']):]:
+            if q['k'] != 'b':
+                continue
+            j = PASSAGE_END.get((int(a), q['i']))
+            if j is not None:
+                if j in taken or texts[j] is None:
+                    print(f"  PASSAGE_END {a} b{q['i']} → b{j}: taken or empty", file=sys.stderr)
+                    continue
+                last = texts[j].split('»')[0].rstrip(' \u00a0\u202f') if '»' in texts[j] else texts[j].rstrip(' \u00a0\u202f')
+                move(a, q, j, last, eo_blocks, moved, taken)
+                continue
+            if '»' in texts[q['i']][texts[q['i']].find(q['q']) + len(q['q']):]:
                 continue
             # inside a guillemet still open at the quote's end?
             before = '\n'.join(t or '' for t in texts[max(0, q['i'] - 60):q['i']]) + texts[q['i']][:texts[q['i']].find(q['q']) + len(q['q'])]
@@ -91,22 +110,27 @@ def to_passage_end(out, db):
             last = texts[j][:texts[j].find('»')].rstrip(' \u00a0\u202f')
             if len(last) < 4:
                 continue
-            new = last[-min(len(last), 40):]
-            eo_new = None
-            if eo_blocks is not None:
-                et = plain(eo_blocks[j]['s']) if eo_blocks[j].get('s') else ''
-                if new not in et:
-                    e = et[:et.find('»')].rstrip(' \u00a0\u202f') if '»' in et else ''
-                    if len(e) < 4:
-                        continue
-                    eo_new = e[-min(len(e), 40):]
-            moved.append(f"{a} b{q['i']} → b{j}")
-            q['i'], q['q'] = j, new
-            q.pop('qe', None)
-            if eo_new:
-                q['qe'] = eo_new
-            taken.add(j)
+            move(a, q, j, last, eo_blocks, moved, taken)
     return moved
+
+
+def move(a, q, j, last, eo_blocks, moved, taken):
+    """The quote's mark after the end of line j (its text without the closing guillemet: [last])."""
+    new = last[-min(len(last), 40):]
+    eo_new = None
+    if eo_blocks is not None:
+        et = plain(eo_blocks[j]['s']) if eo_blocks[j].get('s') else ''
+        if new not in et:
+            e = (et.split('»')[0] if '»' in et else et).rstrip(' \u00a0\u202f')
+            if len(e) < 4:
+                return
+            eo_new = e[-min(len(e), 40):]
+    moved.append(f"{a} b{q['i']} → b{j}")
+    q['i'], q['q'] = j, new
+    q.pop('qe', None)
+    if eo_new:
+        q['qe'] = eo_new
+    taken.add(j)
 
 
 def build_notes():
@@ -168,10 +192,13 @@ def main():
             count[q['lang']] += 1
     # the translator's notes under some translations (a misprint read otherwise, a doubtful reading)
     if os.path.exists(READER_NOTES):
-        rn = {(r['id'], r['kind'], r['i']): r for r in map(json.loads, filter(str.strip, open(READER_NOTES, encoding='utf-8')))}
+        rn = {}
+        for r in map(json.loads, filter(str.strip, open(READER_NOTES, encoding='utf-8'))):
+            # several quotes in one paragraph: the note names its quote
+            rn[(r['id'], r['kind'], r['i'], r['quote']) if 'quote' in r else (r['id'], r['kind'], r['i'])] = r
         for a, qs in out.items():
             for q in qs:
-                r = rn.get((int(a), q['k'], q['i']))
+                r = rn.get((int(a), q['k'], q['i'], q['q'])) or rn.get((int(a), q['k'], q['i']))
                 if r:
                     if r.get('note_fr') and q['l'] == 'la': q['nfr'] = r['note_fr']
                     if r.get('note_eo'): q['neo'] = r['note_eo']
