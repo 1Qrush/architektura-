@@ -78,10 +78,18 @@ def main(src, info_path, places_path, out):
     renumber(arts, os.path.join(os.path.dirname(__file__), "extras.tsv"))
     ids = {a["id"]: i + 1 for i, a in enumerate(arts)}  # ids follow alphabetical order
     fig_ids = {}
+    frozen = {}
+    for line in open(os.path.join(os.path.dirname(__file__), "figure_ids.tsv"), encoding="utf-8"):
+        if line.strip() and not line.startswith("#"):
+            i, n = line.rstrip("\n").split("\t"); frozen[n] = int(i)
+    taken = set(frozen.values())
 
     def fig_id(name):
+        """Its frozen id (pipeline/figure_ids.tsv), else the next one free: the ids never shift."""
         if name not in fig_ids:
-            fig_ids[name] = len(fig_ids) + 1
+            if name in frozen: fig_ids[name] = frozen[name]
+            else:
+                fig_ids[name] = max(taken) + 1; taken.add(fig_ids[name])
             ii = info.get(name) or info.get(name.replace("_", " ")) or {}
             db.execute("INSERT INTO figures VALUES (?,?,?,?)", (fig_ids[name], name, ii.get("width"), ii.get("height")))
         return fig_ids[name]

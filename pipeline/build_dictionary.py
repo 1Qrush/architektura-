@@ -122,6 +122,25 @@ def number_figures(blocks):
                 blocks[f]["n"] = str(m[0]) + (" " + m[2] if m[2] else "")
 
 
+def fix_source(pages, mains):
+    """The errors of the transcription corrected by hand (pipeline/wikisource_fixes.tsv), each text found exactly once."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wikisource_fixes.tsv")
+    for line in open(path, encoding="utf-8"):
+        if line.startswith("#") or not line.strip():
+            continue
+        where, old, new, _why = line.rstrip("\n").split("\t")
+        kind, name = where.split(" ", 1)
+        if kind == "page":
+            vol, page = map(int, name.split("/")); text = pages.get((vol, page), "")
+        else:
+            text = mains[name]["text"] if name in mains else ""
+        if text.count(old) != 1:
+            sys.exit(f"wikisource_fixes.tsv: {where}: found {text.count(old)} times: {old[:60]!r}")
+        text = text.replace(old, new)
+        if kind == "page": pages[(vol, page)] = text
+        else: mains[name]["text"] = text
+
+
 def main(dump, out):
     pages, mains = {}, {}
     for l in open(dump):
@@ -131,6 +150,7 @@ def main(dump, out):
             pages[(int(m.group(1)), int(m.group(2)))] = d["text"]
         elif t.startswith(PREFIX):
             mains[t[len(PREFIX):]] = d
+    fix_source(pages, mains)
 
     redirects, articles, problems, missing_report = {}, [], collections.Counter(), []
     for name, d in mains.items():
