@@ -543,14 +543,15 @@ NOTICES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "notices.tsv"
 def notices(db):
     """[(building id, French Wikipedia title, French text, Esperanto text or None, drawing file or None)] from
     pipeline/notices.tsv: the short summary written for a building (place, building as named in the app, Wikipedia
-    title, fr, eo, the drawing shown above it)."""
+    title, fr, eo, the drawing shown above it). The place may be "Name|Département"."""
     out = []
     if not os.path.exists(NOTICES): return out
     for line in open(NOTICES, encoding="utf-8"):
         if not line.strip() or line.startswith("#"): continue
         place, name, wiki, fr, eo, fig = (line.rstrip("\n").split("\t") + [""] * 6)[:6]
-        ids = db.execute("SELECT b.id FROM buildings b JOIN places p ON p.id = b.place WHERE p.name = ? AND b.name = ?",
-                         (place, name)).fetchall()
+        pname, _, dept = place.partition("|")  # "Montréal|Yonne" when two towns share the name
+        ids = db.execute("SELECT b.id FROM buildings b JOIN places p ON p.id = b.place WHERE p.name = ? AND b.name = ?"
+                         + (" AND p.dept = ?" if dept else ""), (pname, name) + ((dept,) if dept else ())).fetchall()
         if len(ids) != 1: sys.exit(f"notices.tsv: {name!r} in {place!r} is {len(ids)} buildings")
         # French spacing: no line break inside « » nor before ; : ! ?
         fr = re.sub(r" ([;:!?»])", "\u00a0\\1", fr.replace("« ", "«\u00a0"))
