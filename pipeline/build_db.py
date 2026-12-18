@@ -10,8 +10,11 @@ Tables
   meta(key, value)
   places(id, name, names, dept, lat, lon, nmention, nfig, fold)     towns; names: other spellings (JSON)
   buildings(id, place, name, kind, dedication, nmention, nfig, fold)
-  mentions(id, place, building, article, part, idx, start, end, snippet, hs, he)
+  mentions(id, place, building, article, part, idx, start, end, snippet, hs, he, kind, ctx, cat, cnum, cnote)
       part 0 = paragraph blocks[idx], 1 = note notes[idx]; start/end in that text; snippet: the sentence
+      (note calls taken out); kind 1: a book reference in a note (shown apart); ctx: for a note, the sentence
+      that calls it; cat: for a line of the church catalogue of Église, "Seine · Arrond. de Paris", the snippet
+      then being the one church, and cnum/cnote its note (number, text)
       around it, with the name at [hs, he)
   place_figures(place, building, figure, article, n, caption, cblock)
       n: the figure's number in that article; caption: his sentence that calls it, in blocks[cblock]
@@ -69,7 +72,8 @@ def main(src, info_path, places_path, out):
         CREATE TABLE buildings(id INTEGER PRIMARY KEY, place INTEGER, name TEXT, kind TEXT, dedication TEXT,
                                nmention INTEGER, nfig INTEGER, fold TEXT);
         CREATE TABLE mentions(id INTEGER PRIMARY KEY, place INTEGER, building INTEGER, article INTEGER, part INTEGER,
-                              idx INTEGER, start INTEGER, "end" INTEGER, snippet TEXT, hs INTEGER, he INTEGER);
+                              idx INTEGER, start INTEGER, "end" INTEGER, snippet TEXT, hs INTEGER, he INTEGER,
+                              kind INTEGER, ctx TEXT, cat TEXT, cnum INTEGER, cnote TEXT);
         CREATE TABLE place_figures(place INTEGER, building INTEGER, figure INTEGER, article INTEGER, n TEXT,
                                    caption TEXT, cblock INTEGER);
         CREATE TABLE centuries(place INTEGER, building INTEGER, article INTEGER, century TEXT);
@@ -413,12 +417,29 @@ def add_labels(db, path, titles_path):
 
 def add_places(db, pl, arts, ids, fig_ids):
     """Places and buildings that have at least one mention or drawing; ids renumbered from 1."""
-    text = {}
+    sys.path.insert(0, os.path.dirname(__file__))
+    import mention_text as mt
+    spans = {}
     for i, a in enumerate(arts):
         for j, b in enumerate(a["blocks"]):
-            if b.get("t") in ("p", "h"): text[(i, "b", j)] = "".join(s.get("x", "") for s in b.get("s", []))
+            if b.get("t") in ("p", "h"): spans[(i, "b", j)] = b.get("s", [])
         for j, n in enumerate(a["notes"]):
-            text[(i, "n", j)] = "".join(s.get("x", "") for s in n)
+            spans[(i, "n", j)] = n
+    # Places of publication ("Amiens, 1847.") are no mentions.
+    pl["mentions"] = [m for m in pl["mentions"] if m["where"] == "b" or not mt.is_publication(
+        "".join(s.get("x", "") for s in spans[(m["article"], "n", m["index"])]), m["start"], m["end"])]
+    labels = {}  # (article, block) → catalogue label
+    for i, a in enumerate(arts):
+        dept = None
+        for j, b in enumerate(a["blocks"]):
+            if b.get("t") != "p" or not b.get("s"): continue
+            lab = mt.catalogue_label(b["s"], dept)
+            if lab: dept = lab[0]; labels[(i, j)] = lab
+    call_block = {}  # (article, note number) → block that calls it
+    for i, a in enumerate(arts):
+        for j, b in enumerate(a["blocks"]):
+            for s in b.get("s", []):
+                if "n" in s: call_block.setdefault((i, int(s["n"])), j)
     used_p = {m["place"] for m in pl["mentions"]} | {f["place"] for f in pl["figures"]}
     used_b = {m["building"] for m in pl["mentions"] if m["building"] is not None and "merged_into" not in pl["buildings"][m["building"]]} | \
              {f["building"] for f in pl["figures"] if f["building"] is not None}
@@ -427,16 +448,31 @@ def add_places(db, pl, arts, ids, fig_ids):
     nm_p, nm_b, nf_p, nf_b = {}, {}, {}, {}
     rows = []
     for m in pl["mentions"]:
-        t = text[(m["article"], m["where"], m["index"])]
-        snip, hs, he = sentence(t, m["start"], m["end"])
+        sp = spans[(m["article"], m["where"], m["index"])]
+        snip, hs, he = mt.snippet(sp, m["start"], m["end"])
+        kind, ctx, cat, cnum, cnote = 0, None, None, None, None
+        if m["where"] == "n":
+            if mt.is_book(snip): kind = 1
+            cb = call_block.get((m["article"], m["index"] + 1))
+            if cb is not None and (m["article"], cb) in labels:     # a note of the church catalogue
+                cat = mt.catalogue_cat(labels[(m["article"], cb)])
+                ctx = mt.catalogue_item_of_call(arts[m["article"]]["blocks"][cb]["s"], m["index"] + 1)
+            elif cb is not None: ctx = mt.calling_sentence(arts[m["article"]]["blocks"][cb]["s"], m["index"] + 1)
+        elif (m["article"], m["index"]) in labels:
+            cat = mt.catalogue_cat(labels[(m["article"], m["index"])])
+            snip, hs, he, cnum = mt.catalogue_item(sp, m["start"], m["end"])
+            if cnum and cnum <= len(arts[m["article"]]["notes"]):
+                cnote = "".join(s.get("x", "") for s in arts[m["article"]]["notes"][cnum - 1]).strip()
+            else: cnum = None
         b = bid.get(m["building"]) if m["building"] is not None else None
         rows.append((pid[m["place"]], b, ids[arts[m["article"]]["id"]], 0 if m["where"] == "b" else 1, m["index"],
-                     m["start"], m["end"], snip, hs, he))
+                     m["start"], m["end"], snip, hs, he, kind, ctx, cat, cnum, cnote))
+        if kind: continue
         nm_p[pid[m["place"]]] = nm_p.get(pid[m["place"]], 0) + 1
         if b: nm_b[b] = nm_b.get(b, 0) + 1
     rows.sort(key=lambda r: (r[0], r[2], r[3], r[4], r[5]))
-    db.executemany('INSERT INTO mentions(place, building, article, part, idx, start, "end", snippet, hs, he) '
-                   "VALUES (?,?,?,?,?,?,?,?,?,?)", rows)
+    db.executemany('INSERT INTO mentions(place, building, article, part, idx, start, "end", snippet, hs, he, kind, ctx, cat, cnum, cnote) '
+                   "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
     # His sentence that calls each drawing, and the paragraph it is in.
     sys.path.insert(0, os.path.dirname(__file__))
     from captions import calls

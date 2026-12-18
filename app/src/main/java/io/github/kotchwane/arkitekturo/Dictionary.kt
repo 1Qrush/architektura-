@@ -46,6 +46,15 @@ data class Mention(
     val start: Int, val end: Int, val snippet: String, val hs: Int, val he: Int,
     /** dictionnaire.db mentions.id */
     val id: Int = 0,
+    /** 1: a book reference in a note ("Monographie de l’église Saint-Eustache"), shown apart from the passages */
+    val kind: Int = 0,
+    /** a note: his sentence that calls it (a line of the church catalogue: the church) */
+    val ctx: String? = null,
+    /** a line of the church catalogue of Église: "Seine · Arrond. de Paris" */
+    val cat: String? = null,
+    /** a line of the church catalogue: its note, number and text */
+    val cnum: Int? = null,
+    val cnote: String? = null,
 )
 
 /** A drawing of a place, from one of the articles. */
@@ -470,13 +479,15 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
             "SELECT id, name, nmention, nfig FROM buildings WHERE place = ? ORDER BY nmention + nfig DESC, name", arrayOf(id.toString())
         ).use { c -> buildList { while (c.moveToNext()) add(BuildingEntry(c.getInt(0), id, entry.name, buildingName(c.getString(1), eo), c.getInt(2), c.getInt(3))) } }
         val mentions = db.rawQuery(
-            """SELECT m.article, a.title, m.building, m.part, m.idx, m.start, m."end", m.snippet, m.hs, m.he, m.id
+            """SELECT m.article, a.title, m.building, m.part, m.idx, m.start, m."end", m.snippet, m.hs, m.he, m.id,
+                      m.kind, m.ctx, m.cat, m.cnum, m.cnote
                FROM mentions m JOIN articles a ON a.id = m.article WHERE m.place = ? ORDER BY a.sort_key, m.part, m.idx, m.start""",
             arrayOf(id.toString())
         ).use { c ->
             buildList {
                 while (c.moveToNext()) add(Mention(c.getInt(0), title(c.getInt(0), c.getString(1), eo), if (c.isNull(2)) null else c.getInt(2), c.getInt(3), c.getInt(4),
-                    c.getInt(5), c.getInt(6), c.getString(7), c.getInt(8), c.getInt(9), c.getInt(10)))
+                    c.getInt(5), c.getInt(6), c.getString(7), c.getInt(8), c.getInt(9), c.getInt(10),
+                    c.getInt(11), c.getString(12), c.getString(13), if (c.isNull(14)) null else c.getInt(14), c.getString(15)))
             }
         }.let { if (eo) esperantoMentions(it).sortedBy { m -> eoTitles[m.article]?.key ?: "\uFFFF" } else it }
         val figures = db.rawQuery(
@@ -503,10 +514,11 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
         if (ms.isEmpty()) return ms
         val eo = HashMap<Int, Mention>()
         ms.chunked(500).forEach { chunk ->
-            eoDb.rawQuery("SELECT id, snippet, hs, he, start, \"end\" FROM mentions WHERE id IN (${chunk.joinToString(",") { it.id.toString() }})", null).use { c ->
+            eoDb.rawQuery("SELECT id, snippet, hs, he, start, \"end\", ctx, cat, cnote FROM mentions WHERE id IN (${chunk.joinToString(",") { it.id.toString() }})", null).use { c ->
                 val byId = chunk.associateBy { it.id }
                 while (c.moveToNext()) byId[c.getInt(0)]?.let { m ->
-                    eo[m.id] = m.copy(snippet = c.getString(1), hs = c.getInt(2), he = c.getInt(3), start = c.getInt(4), end = c.getInt(5))
+                    eo[m.id] = m.copy(snippet = c.getString(1), hs = c.getInt(2), he = c.getInt(3), start = c.getInt(4), end = c.getInt(5),
+                        ctx = c.getString(6), cat = c.getString(7) ?: m.cat, cnote = c.getString(8))
                 }
             }
         }
