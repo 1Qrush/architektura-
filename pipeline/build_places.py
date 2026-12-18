@@ -424,18 +424,22 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
         ded_re = re.compile(r"(?<![\w-])(" + "|".join(re.escape(d) for d in sorted(unique, key=len, reverse=True)) + r")(?![^\W\d_]|-)")
         spans = collections.defaultdict(list)
         for m in mentions: spans[(m["article"], m["where"], m["index"])].append((m["start"], m["end"]))
-        added = 0
+        added = skipped_bare = 0
+        before_person = re.compile(r"(?:\b(?:" + "|".join(sorted(FIRST_NAMES)) + r")\s+de\s+|\bpar\s+(?:le\s+même\s+)?)$")
         for aid, where, idx, t in texts:
             taken = spans[(aid, where, idx)]
             for m in ded_re.finditer(t):
                 # already counted when the town follows ("Saint-Urbain de Troyes")
                 if any(m.start() <= s0 <= m.end() + 8 for s0, _ in taken) or any(s0 <= m.start() < e0 for s0, e0 in taken):
                     continue
+                # a person: "Jean de Saint-Romain", "sculpté par Saint-Romain", "par le même Saint-Romain"
+                if before_person.search(t, 0, m.start()):
+                    skipped_bare += 1; continue
                 b = buildings[unique[m.group(1)]]
                 mentions.append({"article": aid, "where": where, "index": idx, "start": m.start(), "end": m.end(),
                                  "place": b["place"], "building": b["id"], "figs": []})
                 added += 1
-        print(f"{added} mentions of churches named without their town")
+        print(f"{added} mentions of churches named without their town ({skipped_bare} persons left out)")
     print("skipped:", dict(skipped), "e.g.", "; ".join(sorted(set(skipped_ex))))
 
     # Coordinates for the places that came from the aliases or the text, looked up by name.

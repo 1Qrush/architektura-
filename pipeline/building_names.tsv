@@ -41,3 +41,5 @@ Laon	Église	Cathédrale Notre-Dame
 Laon	Tour	Cathédrale Notre-Dame
 # Laon: "Dans la chapelle de Laon" (Temple) is "la chapelle de la commanderie de Laon", "une chapelle de templiers" (Corniche)
 Laon	Chapelle	Chapelle des Templiers
+# Rouen (checked 2026-12-18): "Saint-Romain" is the tour Saint-Romain of the cathedral, never the église Saint-Romain
+Rouen	Église Saint-Romain	Cathédrale Notre-Dame
