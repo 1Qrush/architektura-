@@ -62,7 +62,7 @@ data class Mention(
 data class PlaceFigure(val figure: Block.Figure, val article: Int, val articleTitle: String, val building: Int?, val caption: String?)
 
 /** A building's summary, written from its French Wikipedia article ([wiki]: the article's title). */
-data class Notice(val text: String, val wiki: String?)
+data class Notice(val text: String, val wiki: String?, /** the drawing shown above it */ val figure: Int? = null)
 
 data class Place(
     val entry: PlaceEntry, val otherNames: List<String>, val lat: Double?, val lon: Double?,
@@ -517,12 +517,12 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
     private fun notices(ids: List<Int>, eo: Boolean): Map<Int, Notice> {
         if (ids.isEmpty()) return emptyMap()
         val q = ids.joinToString(",")
-        val fr = db.rawQuery("SELECT building, text, wiki FROM notices WHERE building IN ($q)", null)
-            .use { c -> buildMap { while (c.moveToNext()) put(c.getInt(0), Notice(c.getString(1), c.getString(2))) } }
+        val fr = db.rawQuery("SELECT building, text, wiki, figure FROM notices WHERE building IN ($q)", null)
+            .use { c -> buildMap { while (c.moveToNext()) put(c.getInt(0), Notice(c.getString(1), c.getString(2), if (c.isNull(3)) null else c.getInt(3))) } }
         if (!eo) return fr
         val eoDb = eoDb ?: return emptyMap()
         return eoDb.rawQuery("SELECT building, text FROM notices WHERE building IN ($q)", null)
-            .use { c -> buildMap { while (c.moveToNext()) put(c.getInt(0), Notice(c.getString(1), fr[c.getInt(0)]?.wiki)) } }
+            .use { c -> buildMap { while (c.moveToNext()) put(c.getInt(0), Notice(c.getString(1), fr[c.getInt(0)]?.wiki, fr[c.getInt(0)]?.figure)) } }
     }
 
     /** [ms] with their sentences in Esperanto, and the place's characters in the Esperanto text (for the focus). */

@@ -338,7 +338,7 @@ def main(out="app/src/main/assets/eo.db"):
         if e: db.execute("INSERT OR IGNORE INTO place_captions VALUES (?,?,?)", (place, fi, e)); stats["pcaptions"] += 1
     from build_db import notices
     db.execute("CREATE TABLE notices(building INTEGER PRIMARY KEY, text TEXT)")
-    db.executemany("INSERT INTO notices VALUES (?,?)", [(b, eo) for b, _, _, eo in notices(src) if eo])
+    db.executemany("INSERT INTO notices VALUES (?,?)", [(b, eo) for b, _, _, eo, _ in notices(src) if eo])
     db.execute("INSERT INTO search(search) VALUES ('optimize')")
     db.commit(); db.execute("VACUUM"); db.close()
     print(", ".join(f"{k} {v}" for k, v in stats.items()) + f"; {os.path.getsize(out) // 1024} KB")

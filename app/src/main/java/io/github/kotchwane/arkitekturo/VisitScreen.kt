@@ -68,6 +68,9 @@ class VisitPart(val id: Int, val name: String, val figures: List<PlaceFigure>, v
 
 private const val OTHER_PART = -1
 
+/** "Pour comprendre" from this many passages on the page. */
+private const val UNDERSTAND_FROM = 20
+
 /** What he says of a place (or of one of its buildings), part by part of the church, in the order of a visit.
  *  Articles outside the parts come last, as "Autres articles". */
 fun visitParts(place: Place, building: Int?, parts: List<PartEntry>, partOf: Map<Int, Pair<Int, Int>>): List<VisitPart> {
@@ -161,6 +164,12 @@ fun PlaceScreen(
             }
             n++
             val notice = b?.let { place.notices[it.id] }
+            // the drawing chosen for the building, above its summary (and not again in its part)
+            val hero = notice?.figure?.let { id -> place.figures.firstOrNull { it.figure.id == id && it.building == building } }
+            if (hero != null) {
+                item(key = "hero") { VisitFigure(hero, paper, onOpen = { onFigure(building, hero.figure.id) }, onText = { onText(hero.article, hero.figure.id) }) }
+                n++
+            }
             if (notice != null) {
                 item(key = "notice") { NoticeCard(notice) }
                 n++
@@ -199,7 +208,7 @@ fun PlaceScreen(
                 starts[s.id] = n
                 item(key = "p${s.id}") { PartHead(s) }
                 n++
-                val figs = s.figures
+                val figs = s.figures.filter { it.figure.id != hero?.figure?.id }
                 items(figs, key = { "f${s.id}-${it.figure.id}" }) { f ->
                     VisitFigure(f, paper, onOpen = { onFigure(building, f.figure.id) }, onText = { onText(f.article, f.figure.id) })
                 }
@@ -232,7 +241,11 @@ fun PlaceScreen(
             }
             // The articles that say the most of it; each opens at its first passage on the place (its top said nothing
             // of it, the user, 2026-12-12).
-            val byArticle = sections.flatMap { it.mentions }.groupBy { it.article }.entries.sortedByDescending { it.value.size }.take(6)
+            // Only on a long page, where it is a short way in: on a short one it repeats the passages above (the user,
+            // 2026-12-18).
+            val passages = sections.flatMap { it.mentions }
+            val byArticle = if (passages.size < UNDERSTAND_FROM) emptyList()
+                else passages.groupBy { it.article }.entries.filter { it.value.size >= 2 }.sortedByDescending { it.value.size }.take(6)
             if (byArticle.isNotEmpty()) {
                 item(key = "understand") { BlockHead(tr("Pour comprendre"), tr("Les articles qui en parlent le plus")) }
                 items(byArticle, key = { "u${it.key}" }) { (a, list) ->
@@ -400,7 +413,7 @@ private fun NoteText(text: AnnotatedString) {
     }
 }
 
-private val CENTURY = Regex("\\b([XVI]+)(e|er|(?=-a\\b))")
+private val CENTURY = Regex("\\b([XVI]+)(e|er|(?=-a\\b))(?!\\p{L})")
 
 /** "XIIIe siècle" as in the articles: the numeral in small capitals, the "e" raised (in Esperanto, "XIII-a"). */
 fun AnnotatedString.Builder.appendWithCenturies(text: String) {
