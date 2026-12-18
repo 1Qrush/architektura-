@@ -554,6 +554,7 @@ def notices(db):
         if len(ids) != 1: sys.exit(f"notices.tsv: {name!r} in {place!r} is {len(ids)} buildings")
         # French spacing: no line break inside « » nor before ; : ! ?
         fr = re.sub(r" ([;:!?»])", "\u00a0\\1", fr.replace("« ", "«\u00a0"))
+        eo = eo.replace("« ", "«\u00a0").replace(" »", "\u00a0»").replace(" –", "\u00a0–")
         out.append((ids[0][0], wiki, fr.replace("\\n", "\n"), eo.replace("\\n", "\n") or None, fig or None))
     return out
 
