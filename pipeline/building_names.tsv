@@ -1,4 +1,5 @@
-# Buildings checked by hand: the name the matcher gave, and the right one. When a building of that name
+# Buildings checked by hand: the name the matcher gave, and the right one (and, in a fourth column, the right town as
+# "Name|Département" when the matcher put it in the wrong one). When a building of that name
 # already exists in the place, the two are merged. Columns (tab-separated): place, name found, right name.
 # Vézelay: "l’église de Vézelay" is the abbey church of the Madeleine; "Cathédrale" came from a list of
 # "églises abbatiales" (Sculpture).
@@ -43,3 +44,5 @@ Laon	Chapelle	Chapelle des Templiers
 Rouen	Église Saint-Romain	Cathédrale Notre-Dame
 # Semur-en-Auxois (checked 2026-12-18): « l’église de Semur » is the collégiale Notre-Dame
 Semur-en-Auxois	Église	Église Notre-Dame
+# Montréal (checked 2026-12-18): « l’église de Montréale (Yonne) » (Pot), its tribune and trumeau: not Monreale in Sicily
+Montreale	Église	Église	Montréal|Yonne

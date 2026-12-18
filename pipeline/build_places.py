@@ -519,15 +519,21 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
     # Hand-checked buildings (pipeline/building_names.tsv): "l’église de Vézelay" is the Madeleine.
     for line in open(os.path.join(os.path.dirname(__file__), "building_names.tsv"), encoding="utf-8"):
         if not line.strip() or line.startswith("#"): continue
-        pname, old, new = line.rstrip("\n").split("\t")
-        pids = [pl["id"] for pl in places if pl["name"] == pname]
-        if len(pids) != 1: sys.exit(f"building_names.tsv: {pname!r} is {len(pids)} places")
-        olds = [b for b in buildings if b["place"] == pids[0] and b["name"] == old and "merged_into" not in b]
+        pname, old, new, *to = line.rstrip("\n").split("\t")
+        def place_id(spec):  # "Name" or "Name|Département"
+            name, _, dept = spec.partition("|")
+            ids = [pl["id"] for pl in places if pl["name"] == name and (not dept or pl.get("dept") == dept)]
+            if len(ids) != 1: sys.exit(f"building_names.tsv: {spec!r} is {len(ids)} places")
+            return ids[0]
+        pid = place_id(pname)
+        olds = [b for b in buildings if b["place"] == pid and b["name"] == old and "merged_into" not in b]
         if len(olds) != 1: sys.exit(f"building_names.tsv: {old!r} in {pname!r} is {len(olds)} buildings")
-        into = [b for b in buildings if b["place"] == pids[0] and b["name"] == new and "merged_into" not in b]
+        target = place_id(to[0]) if to and to[0] else pid  # a fourth column: the building is in another town
+        into = [b for b in buildings if b["place"] == target and b["name"] == new and "merged_into" not in b]
+        if target != pid and not into: sys.exit(f"building_names.tsv: no {new!r} in {to[0]!r}")
         if into:
             for m in mentions:
-                if m["building"] == olds[0]["id"]: m["building"] = into[0]["id"]
+                if m["building"] == olds[0]["id"]: m["building"] = into[0]["id"]; m["place"] = target
             olds[0]["merged_into"] = into[0]["id"]
         else:
             olds[0]["name"] = new
