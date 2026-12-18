@@ -31,8 +31,6 @@ Paris	Église Saint-Michel	Pont
 # « la bastille Saint-Antoine »; « Le plan des Jacobins de Paris (24) », « couvent des Jacobins »
 Paris	Église Saint-Antoine	Bastille Saint-Antoine
 # Bourges and Laon (checked 2026-12-07)
-# Bourges: "l’hôtel de Jacques Cœur, à Bourges" (Maison, Porte, Chapelle…): the only Hôtel of the town
-Bourges	Hôtel	Hôtel de Jacques Cœur
 # Bourges: "les voûtes de Notre-Dame de Paris, de Bourges et de Laon" (Cathédrale), "les cathédrales … de Bourges" (Jubé)
 Bourges	Église	Cathédrale Saint-Étienne
 # Laon: same sentence of Cathédrale ("Notre-Dame de Paris, de Bourges et de Laon")
@@ -43,3 +41,5 @@ Laon	Tour	Cathédrale Notre-Dame
 Laon	Chapelle	Chapelle des Templiers
 # Rouen (checked 2026-12-18): "Saint-Romain" is the tour Saint-Romain of the cathedral, never the église Saint-Romain
 Rouen	Église Saint-Romain	Cathédrale Notre-Dame
+# Semur-en-Auxois (checked 2026-12-18): « l’église de Semur » is the collégiale Notre-Dame
+Semur-en-Auxois	Église	Église Notre-Dame
