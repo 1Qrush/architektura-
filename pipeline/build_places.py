@@ -235,7 +235,9 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
         if not line or line.startswith("#"): continue
         alias, place, building, kind = (line.split("\t") + ["", "", ""])[:4]
         pl = place_for(place, source="aliases")
-        if not building:
+        if building == "-":  # the place, not a building: « le concile de Latran »
+            aliases[alias] = (pl["id"], None, None)
+        elif not building:
             if alias not in pl["names"]: pl["names"].append(alias)
         else:
             aliases[alias] = (pl["id"], building, kind or None)

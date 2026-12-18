@@ -1,5 +1,5 @@
 # Names Viollet-le-Duc uses for a building without naming its town. Columns (tab-separated):
-# alias	place (as in the Wikisource index)	building name	kind
+# alias	place (as in the Wikisource index)	building name (or "-": the place itself, no building)	kind
 # Each line checked against the text; add a line only with a passage that shows it.
 Sainte-Chapelle du Palais	Paris	Sainte-Chapelle	chapelle
 Sainte-Chapelle de Paris	Paris	Sainte-Chapelle	chapelle
@@ -50,3 +50,9 @@ hôtel de Trémoille	Paris	Hôtel de La Trémoille	hôtel
 # relied on « l’hôtel de Cluny » just before it giving the kind)
 maison de Jacques Cœur	Bourges	Hôtel de Jacques Cœur	hôtel
 hôtel de Jacques Cœur	Bourges	Hôtel de Jacques Cœur	hôtel
+# Paris (checked 2026-12-18): « la tour de Latran », the tower of the commanderie Saint-Jean de Latran (Tour), not Rome;
+# « le concile de Latran » is a council (Architecture, Jubé): Rome, not the basilica
+tour de Latran	Paris	Tour de Latran	tour
+celle de Latran	Paris	Tour de Latran	tour
+nom de Saint-Jean de Latran	Paris	Tour de Latran	tour
+concile de Latran	Rome	-
