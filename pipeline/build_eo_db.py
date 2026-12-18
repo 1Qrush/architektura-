@@ -20,6 +20,7 @@ Tables
                                          place at [hs, he) (hs = he = 0 when it is not found in the Esperanto);
                                          start, end: the place in the Esperanto paragraph or note (else the sentence);
                                          ctx, cat, cnote: as in dictionnaire.db, in Esperanto (mention_text)
+  notices(building, text)                the Esperanto summary of a building (pipeline/notices.tsv)
   search (FTS4, unicode61)               docid: article id; title and body in Esperanto (accents ignored: ĉ = c)
 """
 import glob, json, os, re, sqlite3, sys, unicodedata
@@ -335,6 +336,9 @@ def main(out="app/src/main/assets/eo.db"):
         blocks, parts = eo_parts[aid]
         e = eo_caption(parts, blocks, cb, cap, fi)
         if e: db.execute("INSERT OR IGNORE INTO place_captions VALUES (?,?,?)", (place, fi, e)); stats["pcaptions"] += 1
+    from build_db import notices
+    db.execute("CREATE TABLE notices(building INTEGER PRIMARY KEY, text TEXT)")
+    db.executemany("INSERT INTO notices VALUES (?,?)", [(b, eo) for b, _, _, eo in notices(src) if eo])
     db.execute("INSERT INTO search(search) VALUES ('optimize')")
     db.commit(); db.execute("VACUUM"); db.close()
     print(", ".join(f"{k} {v}" for k, v in stats.items()) + f"; {os.path.getsize(out) // 1024} KB")

@@ -525,7 +525,30 @@ def add_places(db, pl, arts, ids, fig_ids):
         CREATE INDEX place_figures_place ON place_figures(place);
         CREATE INDEX buildings_place ON buildings(place);
     """)
-    print(f"{len(pid)} places, {len(bid)} buildings, {len(rows)} mentions, {len(seen)} drawings placed")
+    db.execute("CREATE TABLE notices(building INTEGER PRIMARY KEY, wiki TEXT, text TEXT)")
+    n = notices(db)
+    db.executemany("INSERT INTO notices VALUES (?,?,?)", [(b, w, fr) for b, w, fr, _ in n])
+    print(f"{len(pid)} places, {len(bid)} buildings, {len(rows)} mentions, {len(seen)} drawings placed, {len(n)} notices")
+
+
+NOTICES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "notices.tsv")
+
+
+def notices(db):
+    """[(building id, French Wikipedia title, French text, Esperanto text or None)] from pipeline/notices.tsv: the
+    short summary written for a building (place, building as named in the app, Wikipedia title, fr, eo)."""
+    out = []
+    if not os.path.exists(NOTICES): return out
+    for line in open(NOTICES, encoding="utf-8"):
+        if not line.strip() or line.startswith("#"): continue
+        place, name, wiki, fr, eo = (line.rstrip("\n").split("\t") + [""] * 5)[:5]
+        ids = db.execute("SELECT b.id FROM buildings b JOIN places p ON p.id = b.place WHERE p.name = ? AND b.name = ?",
+                         (place, name)).fetchall()
+        if len(ids) != 1: sys.exit(f"notices.tsv: {name!r} in {place!r} is {len(ids)} buildings")
+        # French spacing: no line break inside « » nor before ; : ! ?
+        fr = re.sub(r" ([;:!?»])", "\u00a0\\1", fr.replace("« ", "«\u00a0"))
+        out.append((ids[0][0], wiki, fr.replace("\\n", "\n"), eo.replace("\\n", "\n") or None))
+    return out
 
 
 if __name__ == "__main__":

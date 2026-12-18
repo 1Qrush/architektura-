@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -159,6 +160,11 @@ fun PlaceScreen(
                 }
             }
             n++
+            val notice = b?.let { place.notices[it.id] }
+            if (notice != null) {
+                item(key = "notice") { NoticeCard(notice) }
+                n++
+            }
             if (place.buildings.isNotEmpty()) {
                 item(key = "buildings") {
                     // One row that scrolls sideways: Paris alone has some forty buildings.
@@ -244,6 +250,33 @@ fun PlaceScreen(
                 items(place.near, key = { "n${it.id}" }) { p -> PlaceRow(p) { onPlace(p.id) } }
             }
             item(key = "end") { Box(Modifier.navigationBarsPadding()) }
+        }
+    }
+}
+
+/** The building in a few lines, before what he says of it. */
+@Composable
+private fun NoticeCard(notice: Notice) {
+    val colors = MaterialTheme.colorScheme
+    val uri = LocalUriHandler.current
+    Column(
+        Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().clip(RoundedCornerShape(8.dp))
+            .background(colors.surfaceVariant).border(1.dp, colors.outlineVariant, RoundedCornerShape(8.dp)).padding(16.dp),
+    ) {
+        Text(tr("En bref").uppercase(), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+        for (para in notice.text.split("\n")) Text(
+            buildAnnotatedString { appendWithCenturies(para) }, fontFamily = Garamond, fontSize = 18.sp, lineHeight = 24.sp,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        val wiki = notice.wiki
+        Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(tr("D’après Wikipédia (CC BY-SA)"), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            if (wiki != null) Text(
+                "  ·  " + tr("Lire l’article") + " ›", style = MaterialTheme.typography.labelMedium, color = colors.primary,
+                modifier = Modifier.clip(RoundedCornerShape(4.dp))
+                    .clickable { uri.openUri("https://fr.wikipedia.org/wiki/" + android.net.Uri.encode(wiki.replace(' ', '_'))) }
+                    .padding(vertical = 6.dp),
+            )
         }
     }
 }

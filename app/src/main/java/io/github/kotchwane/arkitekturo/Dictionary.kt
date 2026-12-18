@@ -61,6 +61,9 @@ data class Mention(
 /** A drawing made at a place; [caption]: his sentence that calls it. */
 data class PlaceFigure(val figure: Block.Figure, val article: Int, val articleTitle: String, val building: Int?, val caption: String?)
 
+/** A building's summary, written from its French Wikipedia article ([wiki]: the article's title). */
+data class Notice(val text: String, val wiki: String?)
+
 data class Place(
     val entry: PlaceEntry, val otherNames: List<String>, val lat: Double?, val lon: Double?,
     val buildings: List<BuildingEntry>, val mentions: List<Mention>, val figures: List<PlaceFigure>,
@@ -68,6 +71,8 @@ data class Place(
     val centuries: Map<Pair<Int?, Int>, String> = emptyMap(),
     /** The nearest other places, with their distance. */
     val near: List<PlaceEntry> = emptyList(),
+    /** A short summary of some buildings, by building id. */
+    val notices: Map<Int, Notice> = emptyMap(),
 )
 
 /** A place named in an article's text, to make it tappable. */
@@ -505,7 +510,19 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
             buildMap { while (c.moveToNext()) put((if (c.isNull(0)) null else c.getInt(0)) to c.getInt(1), c.getString(2)) }
         }
         val near = if (lat != null && lon != null) nearby(lat, lon, 7).filter { it.id != id }.take(6) else emptyList()
-        return Place(entry, names, lat, lon, buildings, mentions, figures, centuries, near)
+        return Place(entry, names, lat, lon, buildings, mentions, figures, centuries, near, notices(buildings.map { it.id }, eo))
+    }
+
+    /** The summaries of [ids] (in Esperanto only those translated). */
+    private fun notices(ids: List<Int>, eo: Boolean): Map<Int, Notice> {
+        if (ids.isEmpty()) return emptyMap()
+        val q = ids.joinToString(",")
+        val fr = db.rawQuery("SELECT building, text, wiki FROM notices WHERE building IN ($q)", null)
+            .use { c -> buildMap { while (c.moveToNext()) put(c.getInt(0), Notice(c.getString(1), c.getString(2))) } }
+        if (!eo) return fr
+        val eoDb = eoDb ?: return emptyMap()
+        return eoDb.rawQuery("SELECT building, text FROM notices WHERE building IN ($q)", null)
+            .use { c -> buildMap { while (c.moveToNext()) put(c.getInt(0), Notice(c.getString(1), fr[c.getInt(0)]?.wiki)) } }
     }
 
     /** [ms] with their sentences in Esperanto, and the place's characters in the Esperanto text (for the focus). */
