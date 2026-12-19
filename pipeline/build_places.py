@@ -235,7 +235,9 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
         if not line or line.startswith("#"): continue
         alias, place, building, kind = (line.split("\t") + ["", "", ""])[:4]
         pl = place_for(place, source="aliases")
-        if not building:
+        if building == "-":  # the place, not a building: « le concile de Latran »
+            aliases[alias] = (pl["id"], None, None)
+        elif not building:
             if alias not in pl["names"]: pl["names"].append(alias)
         else:
             aliases[alias] = (pl["id"], building, kind or None)
@@ -424,18 +426,22 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
         ded_re = re.compile(r"(?<![\w-])(" + "|".join(re.escape(d) for d in sorted(unique, key=len, reverse=True)) + r")(?![^\W\d_]|-)")
         spans = collections.defaultdict(list)
         for m in mentions: spans[(m["article"], m["where"], m["index"])].append((m["start"], m["end"]))
-        added = 0
+        added = skipped_bare = 0
+        before_person = re.compile(r"(?:\b(?:" + "|".join(sorted(FIRST_NAMES)) + r")\s+de\s+|\bpar\s+(?:le\s+même\s+)?)$")
         for aid, where, idx, t in texts:
             taken = spans[(aid, where, idx)]
             for m in ded_re.finditer(t):
                 # already counted when the town follows ("Saint-Urbain de Troyes")
                 if any(m.start() <= s0 <= m.end() + 8 for s0, _ in taken) or any(s0 <= m.start() < e0 for s0, e0 in taken):
                     continue
+                # a person: "Jean de Saint-Romain", "sculpté par Saint-Romain", "par le même Saint-Romain"
+                if before_person.search(t, 0, m.start()):
+                    skipped_bare += 1; continue
                 b = buildings[unique[m.group(1)]]
                 mentions.append({"article": aid, "where": where, "index": idx, "start": m.start(), "end": m.end(),
                                  "place": b["place"], "building": b["id"], "figs": []})
                 added += 1
-        print(f"{added} mentions of churches named without their town")
+        print(f"{added} mentions of churches named without their town ({skipped_bare} persons left out)")
     print("skipped:", dict(skipped), "e.g.", "; ".join(sorted(set(skipped_ex))))
 
     # Coordinates for the places that came from the aliases or the text, looked up by name.
@@ -515,15 +521,21 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
     # Hand-checked buildings (pipeline/building_names.tsv): "l’église de Vézelay" is the Madeleine.
     for line in open(os.path.join(os.path.dirname(__file__), "building_names.tsv"), encoding="utf-8"):
         if not line.strip() or line.startswith("#"): continue
-        pname, old, new = line.rstrip("\n").split("\t")
-        pids = [pl["id"] for pl in places if pl["name"] == pname]
-        if len(pids) != 1: sys.exit(f"building_names.tsv: {pname!r} is {len(pids)} places")
-        olds = [b for b in buildings if b["place"] == pids[0] and b["name"] == old and "merged_into" not in b]
+        pname, old, new, *to = line.rstrip("\n").split("\t")
+        def place_id(spec):  # "Name" or "Name|Département"
+            name, _, dept = spec.partition("|")
+            ids = [pl["id"] for pl in places if pl["name"] == name and (not dept or pl.get("dept") == dept)]
+            if len(ids) != 1: sys.exit(f"building_names.tsv: {spec!r} is {len(ids)} places")
+            return ids[0]
+        pid = place_id(pname)
+        olds = [b for b in buildings if b["place"] == pid and b["name"] == old and "merged_into" not in b]
         if len(olds) != 1: sys.exit(f"building_names.tsv: {old!r} in {pname!r} is {len(olds)} buildings")
-        into = [b for b in buildings if b["place"] == pids[0] and b["name"] == new and "merged_into" not in b]
+        target = place_id(to[0]) if to and to[0] else pid  # a fourth column: the building is in another town
+        into = [b for b in buildings if b["place"] == target and b["name"] == new and "merged_into" not in b]
+        if target != pid and not into: sys.exit(f"building_names.tsv: no {new!r} in {to[0]!r}")
         if into:
             for m in mentions:
-                if m["building"] == olds[0]["id"]: m["building"] = into[0]["id"]
+                if m["building"] == olds[0]["id"]: m["building"] = into[0]["id"]; m["place"] = target
             olds[0]["merged_into"] = into[0]["id"]
         else:
             olds[0]["name"] = new

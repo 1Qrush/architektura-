@@ -166,8 +166,22 @@ private fun App() {
             // In the order of the visit page.
             val figs = remember(p, top.building, parts, partOf) { visitParts(p, top.building, parts, partOf).flatMap { it.figures } }
             val letters by produceState(emptyMap<Int, List<FigLetter>>(), figs) { value = withContext(Dispatchers.IO) { d.letters(figs.map { it.figure.id }) } }
+            // Where each article's text names the letters of its drawings, as from an article (the user, 2026-12-18).
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val articleOf = remember(figs) { figs.associate { it.figure.id to it.article } }
+            val named by produceState(emptyMap<Pair<Int, String>, Pair<Int, LetterAt>>(), figs, eo) {
+                value = withContext(Dispatchers.IO) {
+                    figs.map { it.article }.distinct().flatMap { aid ->
+                        val e = eo && Esperanto.has(aid)
+                        val a = d.article(aid, e).let { if (e) Esperanto.article(context, it) ?: it else it }
+                        letterMentions(a.blocks).map { (k, m) -> k to (aid to m) }
+                    }.filter { (k, _) -> articleOf[k.first] != null }.toMap()
+                }
+            }
             FigureScreen(p.entry.name, figs.map { it.figure }, top.figure, onBack = back,
-                onText = { f -> figs.firstOrNull { it.figure.id == f }?.let { inText(it.article, f) } }, letters = letters) { i -> figs.getOrNull(i)?.articleTitle }
+                onText = { f -> figs.firstOrNull { it.figure.id == f }?.let { inText(it.article, f) } }, letters = letters,
+                onLetter = { f, l -> named[f to l]?.let { (aid, m) -> stack.add(Screen.Read(aid, Focus(0, m.block, m.start, m.end, letter = true))) } },
+                tappable = { f, l -> (f to l) in named }) { i -> figs.getOrNull(i)?.articleTitle }
         }
     }
     }
