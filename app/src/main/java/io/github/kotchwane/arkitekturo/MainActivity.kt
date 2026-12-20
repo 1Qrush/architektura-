@@ -1,5 +1,6 @@
 package io.github.kotchwane.arkitekturo
 
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -54,12 +55,24 @@ class MainActivity : ComponentActivity() {
         Esperanto.init(this)
         setContent { ArkitekturoTheme { App() } }
     }
+
+    // the language chosen in Android's "App languages" while the app ran (locale changes don't recreate the activity)
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        Lang.syncSystem(this)
+    }
 }
 
 @Composable
 private fun App() {
     val context = LocalContext.current
     val dictionary by produceState<Dictionary?>(null) { value = withContext(Dispatchers.IO) { Dictionary.open(context.applicationContext) } }
+    // the first launch: the language first (the dictionary is copied meanwhile)
+    if (Lang.asking) {
+        val inEsperanto = remember { askInEsperanto(Lang.phoneLanguage()) }
+        LanguagePick(inEsperanto) { eo -> Lang.setEo(context, eo) }
+        return
+    }
     val d = dictionary
     if (d == null) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
