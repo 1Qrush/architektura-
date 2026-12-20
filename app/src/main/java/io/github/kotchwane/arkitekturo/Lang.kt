@@ -100,6 +100,10 @@ fun tr(fr: String, vararg args: Any): String = Lang.tr(fr).format(*args)
 /** "1 dessin" / "%d dessins", in the chosen language: [one] for 1, [many] (with %d) otherwise. */
 fun count(n: Int, one: String, many: String): String = if (n == 1) tr(one) else tr(many, n)
 
-/** Which language comes first, and asks, on the first launch: French on a phone in French, Esperanto on any other (an
+/** Which language comes first on the first launch: French on a phone in French, Esperanto on any other (an
  *  Esperantist's phone is seldom set to Esperanto). */
 fun esperantoFirst(phoneLanguage: String): Boolean = phoneLanguage != "fr"
+
+/** The language of the first launch's question: Esperanto only on a phone set to Esperanto, French otherwise (the
+ *  user, 2026-12-20). Stock Android doesn't offer Esperanto as the phone's language; some other systems do. */
+fun askInEsperanto(phoneLanguage: String): Boolean = phoneLanguage == "eo"

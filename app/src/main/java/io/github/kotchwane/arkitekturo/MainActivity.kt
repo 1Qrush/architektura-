@@ -69,8 +69,8 @@ private fun App() {
     val dictionary by produceState<Dictionary?>(null) { value = withContext(Dispatchers.IO) { Dictionary.open(context.applicationContext) } }
     // the first launch: the language first (the dictionary is copied meanwhile)
     if (Lang.asking) {
-        val first = remember { esperantoFirst(Lang.phoneLanguage()) }
-        LanguagePick(first) { eo -> Lang.setEo(context, eo) }
+        val phone = remember { Lang.phoneLanguage() }
+        LanguagePick(esperantoFirst(phone), askInEsperanto(phone)) { eo -> Lang.setEo(context, eo) }
         return
     }
     val d = dictionary
