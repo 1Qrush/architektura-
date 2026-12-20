@@ -14,44 +14,39 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /** The first launch's question: only the question (in French unless the phone is in Esperanto) and the two languages,
- *  in the phone's order; a tap chooses. */
+ *  French first; a tap chooses. */
 @RunWith(AndroidJUnit4::class)
 class LanguagePickTest {
     @get:Rule val rule = createComposeRule()
 
-    private fun show(esperantoFirst: Boolean, askInEsperanto: Boolean = false): MutableList<Boolean> {
+    private fun show(askInEsperanto: Boolean = false): MutableList<Boolean> {
         val picked = mutableListOf<Boolean>()
-        rule.setContent { ArkitekturoTheme { LanguagePick(esperantoFirst, askInEsperanto) { picked.add(it) } } }
+        rule.setContent { ArkitekturoTheme { LanguagePick(askInEsperanto) { picked.add(it) } } }
         return picked
     }
 
     private fun topOf(text: String) = rule.onNodeWithText(text).fetchSemanticsNode().boundsInRoot.top
 
-    @Test fun otherPhone_esperantoFirstAskedInFrench() {
-        val picked = show(esperantoFirst = true)
+    @Test fun askedInFrench_frenchFirst() {
+        val picked = show()
         rule.onNodeWithText("Choisissez votre langue").assertExists()
         rule.onAllNodesWithText("Elektu vian lingvon").assertCountEquals(0)
-        assertTrue("Esperanto above French", topOf("Esperanto") < topOf("Français (original)"))
+        assertTrue("French above Esperanto", topOf("Français (original)") < topOf("Esperanto"))
         rule.onNodeWithText("Esperanto").performClick()
         assertEquals(listOf(true), picked)
     }
 
-    @Test fun esperantoPhone_askedInEsperanto() {
-        show(esperantoFirst = true, askInEsperanto = true)
+    @Test fun esperantoPhone_askedInEsperanto_frenchStillFirst() {
+        val picked = show(askInEsperanto = true)
         rule.onNodeWithText("Elektu vian lingvon").assertExists()
         rule.onAllNodesWithText("Choisissez votre langue").assertCountEquals(0)
-    }
-
-    @Test fun frenchPhone_frenchFirstAndAsksInFrench() {
-        val picked = show(esperantoFirst = false)
-        rule.onNodeWithText("Choisissez votre langue").assertExists()
         assertTrue("French above Esperanto", topOf("Français (original)") < topOf("Esperanto"))
         rule.onNodeWithText("Français (original)").performClick()
         assertEquals(listOf(false), picked)
     }
 
     @Test fun nothingElseToTap() {
-        show(esperantoFirst = true)
+        show()
         rule.onAllNodes(hasClickAction()).assertCountEquals(2)
     }
 }
