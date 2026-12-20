@@ -1,15 +1,13 @@
 # English of the app's own words (Lang.kt): the French exactly as the code or the data writes it,
-# a tab, then its English. His articles remain in French; this file covers the interface and its metadata.
+# a tab, then its English. The historical articles themselves are not part of this interface catalogue.
 À propos	About
 Retour	Back
 D’après le Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle d’Eugène Viollet-le-Duc (1854–1868).	From Eugène Viollet-le-Duc's Dictionnaire raisonné de l’architecture française du XIe to XVIe century (1854–1868).
 Découvrir et comprendre l’architecture médiévale à travers le chef-d’œuvre de Viollet-le-Duc.	Discover and understand medieval architecture through Viollet-le-Duc's masterpiece.
 Arkitekturo est un logiciel libre, gratuit, sans publicité, sans traçage, que chacun est libre d’étudier et de modifier – sous licence GNU GPL v3.	Arkitekturo is free software, with no cost, no advertising and no tracking. Anyone is free to study and modify it under the GNU GPL v3 licence.
-Arkitekturo est un logiciel libre, gratuit, sans publicité, sans traçage, que chacun est libre d’étudier et de 	Arkitekturo is free software, with no cost, no advertising and no tracking. Anyone is free to study and
 Masquer la licence	Hide licence
 Lire la licence ›	Read licence ›
 Langue	Language
-Les articles sont traduits en espéranto ; un appui long sur une phrase montre l’original.	The articles are translated into Esperanto; a long press on a sentence shows the original.
 Police des articles	Article font
 Les articles sont traduits en espéranto ; un appui long sur une phrase montre l’original.	The articles are translated into Esperanto; a long press on a sentence shows the original.
 Thème	Theme
@@ -63,6 +61,8 @@ Suivant	Next
 Note %d	Note %d
 Note du traducteur	Translator's note
 Note du traducteur — ajoutée, absente de l’original	Translator's note — added, absent from the original
+Traduction du latin — ajoutée, absente de l’original	Translation from Latin — added, absent from the original
+Traduction de l’ancien français — ajoutée, absente de l’original	Translation from Old French — added, absent from the original
 Texte original	Original text
 Près de la fig. %s	Near fig. %s
 Début de l’article	Start of article
@@ -214,3 +214,193 @@ Dais	Canopy
 Dallage	Flooring
 Damnés	Damned souls
 David	David
+Croupe	Hip
+Entrait	Tie beam
+Entrait retroussé	Raised tie beam
+Escalier	Staircase
+Façade	Facade
+Façade et portails	Facade and portals
+Faîtage	Ridge
+Fenêtre	Window
+Fenêtre de la tribune	Gallery window
+Fenêtre du bas-côté	Aisle window
+Fenêtre haute	Clerestory window
+Fenêtres	Windows
+Fenêtres et roses	Windows and rose windows
+Feuillages	Foliage
+Fleuron	Finial
+Flèche	Spire
+Flèches	Spires
+Fonts baptismaux	Baptismal font
+Formeret	Wall rib
+Galerie des rois	Gallery of Kings
+Galerie, en coupe	Gallery, section
+Gargouille	Gargoyle
+Gargouilles	Gargoyles
+Griffe	Claw ornament
+Gâble	Gable
+Gâbles	Gables
+Isaïe	Isaiah
+Jubé	Rood screen
+Jérémie	Jeremiah
+La Vierge	The Virgin Mary
+La Vierge en majesté	The Virgin in Majesty
+La base d’une colonne et sa griffe	A column base and its claw ornament
+La façade	The facade
+La flèche	The spire
+La galerie des rois	The Gallery of Kings
+La naissance des arcs d’une voûte	The springing of a vault's arches
+La nef	The nave
+La nef : l’extérieur	The nave: exterior
+La nef : l’intérieur	The nave: interior
+La nef d’une église de village, à charpente apparente	The nave of a village church with exposed timber framing
+La nef en coupe	The nave in section
+La reine de Saba	The Queen of Sheba
+La rose du croisillon nord	The north transept rose window
+La rose du croisillon sud	The south transept rose window
+La rose d’un transept	A transept rose window
+La toiture	The roof
+Lapidation de saint Étienne	The stoning of Saint Stephen
+Larmier	Drip moulding
+Le Christ	Christ
+Le Christ juge	Christ the Judge
+Le beffroi	The bell frame
+Le chapiteau d’un gros pilier	The capital of a massive pier
+Le chœur et le chevet	The choir and east end
+Le chœur et l’abside	The choir and apse
+Le clocher de la croisée	The crossing tower
+Le croisillon nord	The north transept arm
+Le croisillon sud	The south transept arm
+Le plan d’une église de moyenne grandeur au Xe siècle	The plan of a medium-sized church in the 10th century
+Le transept	The transept
+Les arcs-boutants	The flying buttresses
+Les arcs-boutants du chœur	The choir's flying buttresses
+Les bas-côtés	The aisles
+Les chapelles	The chapels
+Les flèches	The spires
+Les murs de la nef	The nave walls
+Les portails	The portals
+Les tours	The towers
+Les voûtes au début du XIIIe siècle, en coupe	Vaults in the early 13th century, section
+Lien	Link
+Linteau	Lintel
+Lit	Ledge
+Lucarne	Dormer
+L’intérieur	The interior
+L’ossature d’une voûte en arcs d’ogive	The framework of a rib vault
+L’édifice entier	The entire building
+L’étage de la rose	The rose-window level
+Maîtresse clef	Central boss
+Meneau	Mullion
+Mort de la Vierge	The Death of the Virgin
+Moïse	Moses
+Mur de clôture des chapelles	Chapel enclosure wall
+Murs et corniches	Walls and cornices
+Naissance	Springing
+Narthex	Narthex
+Nef	Nave
+Nef et élévation	Nave and elevation
+Pignon	Gable end
+Pile du transsept	Transept pier
+Pile intermédiaire	Intermediate pier
+Pile, en plan	Pier, plan
+Pilier	Pier
+Piliers	Piers
+Piliers et chapiteaux	Piers and capitals
+Pinacle	Pinnacle
+Pinacles	Pinnacles
+Plinthe carrée	Square plinth
+Poinçon	King post
+Portail	Portal
+Portails	Portals
+Porte	Door
+Poteau	Post
+Profil	Profile
+Prophètes et rois	Prophets and kings
+Pyramide à jour	Openwork pyramid
+Rayons	Rays
+Redents	Notches
+Rose	Rose window
+Roses	Rose windows
+Résurrection des morts	The Resurrection of the Dead
+Sacristie	Sacristy
+Saint André	Saint Andrew
+Saint Barthélemy	Saint Bartholomew
+Saint Denis	Saint Denis
+Saint Jacques	Saint James
+Saint Jean	Saint John
+Saint Jean-Baptiste	Saint John the Baptist
+Saint Laurent	Saint Lawrence
+Saint Marcel	Saint Marcellus
+Saint Martin	Saint Martin
+Saint Michel	Saint Michael
+Saint Nicolas	Saint Nicholas
+Saint Paul	Saint Paul
+Saint Philippe	Saint Philip
+Saint Pierre	Saint Peter
+Saint Thomas	Saint Thomas
+Saint Vincent	Saint Vincent
+Saint Étienne	Saint Stephen
+Sainte Agnès	Saint Agnes
+Sainte Barbe	Saint Barbara
+Sainte Catherine	Saint Catherine
+Sainte Geneviève	Saint Genevieve
+Sainte Marguerite	Saint Margaret
+Salomon	Solomon
+Sculpture	Sculpture
+Sculpture et images	Sculpture and images
+Seconde volée	Second flight
+Siège de l’évêque	Bishop's seat
+Socle	Pedestal
+Sommier	Springer
+Sommiers	Springers
+Soubassement	Substructure
+Stalles	Choir stalls
+Statue	Statue
+Statue de roi	Statue of a king
+Statues	Statues
+Tabernacle	Tabernacle
+Toitures	Roofs
+Tore inférieur	Lower torus
+Tore supérieur	Upper torus
+Tour	Tower
+Tourelle	Turret
+Tourelle de l’escalier	Stair turret
+Tours	Towers
+Transept	Transept
+Transsept	Transept
+Triforium	Triforium
+Trumeau	Mullion
+Tympan	Tympanum
+Tympans	Tympanums
+Un chœur, en coupe sur sa longueur	A choir, longitudinal section
+Un clocher	A bell tower
+Un clocher central du début du XIIe siècle	A central bell tower from the early 12th century
+Un pinacle, sur les chapelles de la nef	A pinnacle above the nave chapels
+Un porche de bois du XVIe siècle	A wooden porch from the 16th century
+Un porche surmonté d’une tour, en coupe	A porch surmounted by a tower, section
+Un portail	A portal
+Une abside du Midi, sans bas-côtés	A southern French apse without aisles
+Une chapelle absidale : l’extérieur	An apsidal chapel: exterior
+Une chapelle absidale : l’intérieur	An apsidal chapel: interior
+Une charpente apparente	Exposed timber framing
+Une fenêtre de chapelle, vue de l’intérieur	A chapel window, seen from inside
+Une nef du début du XIIe siècle, vers l’entrée	A nave from the early 12th century, viewed toward the entrance
+Une nef voûtée en berceau ogival	A nave with an ogival barrel vault
+Une travée de nef, vue de l’intérieur	A nave bay, seen from inside
+Une église	A church
+Une église de la fin du XIIe siècle, en coupe	A church from the late 12th century, section
+Verrière	Stained-glass window
+Vertus et vices	Virtues and vices
+Voussures	Archivolts
+Voûte	Vault
+Voûte d’arête	Groin vault
+Voûtes	Vaults
+Zodiaque	Zodiac
+Ébrasement	Splayed jamb
+Écoinçon ajouré	Open spandrel
+Écoinçon aveugle	Blind spandrel
+Élus	The Elect
+Épi	Finial
+Étage du beffroi	Bell chamber
+Œil	Oculus
