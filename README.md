@@ -26,6 +26,13 @@ The app is in French, like the *Dictionnaire*, and in Esperanto.
 </p>
 <p align="center">Or download the APK from the <a href="https://github.com/kotchwane/Arkitekturo/releases/latest">GitHub releases</a>.</p>
 
+## Download a build of this copy
+
+Every push to `main` builds a debug APK in GitHub Actions. On a tablet, open this repository's **Actions** tab,
+select the latest successful **Build Android APK** run, and download the `Arkitekturo-debug-APK` artifact. Extract
+the downloaded ZIP and install `app-debug.apk`. This debug build installs alongside the F-Droid version as
+**Arkitekturo dev**.
+
 ## What it does
 
 - **Où regarder** — explore a church by its parts. Touch a portal, a rose window or a flying buttress on his ideal

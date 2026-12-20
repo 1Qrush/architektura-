@@ -208,12 +208,12 @@ figcaption { display: flex; justify-content: space-between; gap: 8px; padding: 8
 </aside>
 
 <script>
-// The app's language (?lang=eo, chosen in the app's À propos): the page's own words in Esperanto, asked of the app,
-// which reads them in its assets/eo.tsv; a word missing there stays French. His articles are named here by their
-// French titles (what the app opens), shown by their Esperanto titles, asked of the app too (titleEo).
-const EO = /[?&]lang=eo\b/.test(location.search), trCache = new Map();
+// The app's language (?lang=eo or ?lang=en, chosen in the app's Settings): the page's own words are
+// asked of the app, which reads them in assets/eo.tsv or assets/en.tsv. His articles are named here by their
+// French titles (what the app opens), while Esperanto titles are requested separately.
+const TRANSLATED = /[?&]lang=(?:eo|en)\b/.test(location.search), trCache = new Map();
 function trEo(fr) {
-  if (!EO || !fr || !window.Arkitekturo || !window.Arkitekturo.tr) return fr;
+  if (!TRANSLATED || !fr || !window.Arkitekturo || !window.Arkitekturo.tr) return fr;
   let s = trCache.get(fr);
   if (s === undefined) { s = window.Arkitekturo.tr(fr) || fr; trCache.set(fr, s); }
   return s;

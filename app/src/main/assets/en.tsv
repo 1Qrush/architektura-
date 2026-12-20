@@ -1,0 +1,216 @@
+# English of the app's own words (Lang.kt): the French exactly as the code or the data writes it,
+# a tab, then its English. His articles remain in French; this file covers the interface and its metadata.
+À propos	About
+Retour	Back
+D’après le Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle d’Eugène Viollet-le-Duc (1854–1868).	From Eugène Viollet-le-Duc's Dictionnaire raisonné de l’architecture française du XIe to XVIe century (1854–1868).
+Découvrir et comprendre l’architecture médiévale à travers le chef-d’œuvre de Viollet-le-Duc.	Discover and understand medieval architecture through Viollet-le-Duc's masterpiece.
+Arkitekturo est un logiciel libre, gratuit, sans publicité, sans traçage, que chacun est libre d’étudier et de modifier – sous licence GNU GPL v3.	Arkitekturo is free software, with no cost, no advertising and no tracking. Anyone is free to study and modify it under the GNU GPL v3 licence.
+Arkitekturo est un logiciel libre, gratuit, sans publicité, sans traçage, que chacun est libre d’étudier et de 	Arkitekturo is free software, with no cost, no advertising and no tracking. Anyone is free to study and
+Masquer la licence	Hide licence
+Lire la licence ›	Read licence ›
+Langue	Language
+Les articles sont traduits en espéranto ; un appui long sur une phrase montre l’original.	The articles are translated into Esperanto; a long press on a sentence shows the original.
+Police des articles	Article font
+Les articles sont traduits en espéranto ; un appui long sur une phrase montre l’original.	The articles are translated into Esperanto; a long press on a sentence shows the original.
+Thème	Theme
+En mode sombre	Dark mode
+En mode sombre, afficher les dessins :	In dark mode, show drawings:
+Réglages	Settings
+Le nom	Name
+Les dessins, en sombre	Drawings in dark mode
+Arkitekturo veut dire « architecture » en espéranto, la langue internationale publiée en 1887 par L. L. Zamenhof : régulière, faite de racines qui se combinent, elle s’apprend vite et se parle dans le monde entier.	Arkitekturo means "architecture" in Esperanto, the international language published in 1887 by L. L. Zamenhof: regular, built from combinable roots, it is quick to learn and spoken around the world.
+Le texte	Text
+Les dessins	Drawings
+Les lieux	Places
+L’église en 3D	Church in 3D
+La typographie	Typography
+Le code source	Source code
+Vie privée	Privacy
+Eugène Viollet-le-Duc, Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle, Paris, 1854–1868, dix volumes. Domaine public.	Eugène Viollet-le-Duc, Dictionnaire raisonné de l’architecture française du XIe to XVIe century, Paris, 1854–1868, ten volumes. Public domain.
+Transcription de Wikisource, par ses contributeurs bénévoles, sous licence Creative Commons Attribution – Partage dans les mêmes conditions 4.0 (CC BY-SA 4.0). Le texte est repris tel quel et mis en forme pour l’écran : coupé en articles, ses renvois et les lettres de ses dessins rendus touchables. Les erreurs trouvées sont corrigées sur Wikisource, pas dans l’application.	Wikisource transcription by its volunteer contributors, under Creative Commons Attribution–ShareAlike 4.0 (CC BY-SA 4.0). The text is reproduced and formatted for the screen: divided into articles, with article references and drawing letters made tappable. Errors found are corrected on Wikisource, not in the app.
+Les figures du Dictionnaire, gravées d’après ses dessins, sont dans le domaine public. Les fichiers viennent de Wikimedia Commons ; les numéros de figure, les signatures des graveurs et les notes ajoutées sur certaines copies en ont été effacés.	The Dictionary's figures, engraved from his drawings, are in the public domain. The files come from Wikimedia Commons; figure numbers, engravers' signatures and notes added to some copies have been removed.
+Seules exceptions, les deux accolades du tableau des couleurs de l’article Vitrail : des images de Vieux têtard, sous licence Creative Commons Attribution – Partage dans les mêmes conditions 3.0 (CC BY-SA 3.0).	The only exceptions are the two brackets in the colour chart of the Vitrail article: images by Vieux têtard, under Creative Commons Attribution–ShareAlike 3.0 (CC BY-SA 3.0).
+La liste des lieux vient de l’« Index communes » du Dictionnaire sur Wikisource. Les coordonnées et les dédicaces viennent de Wikidata (domaine public, CC0) ; quelques lieux ont été placés à la main.	The list of places comes from the "Index communes" of the Dictionary on Wikisource. Coordinates and dedications come from Wikidata (public domain, CC0); a few places were positioned manually.
+Modélisée pour l’application d’après sa cathédrale idéale (article Cathédrale, fig. 18) et ses dessins de Notre-Dame de Paris, de Senlis, d’Amiens et de Reims. Affichée avec three.js (© les auteurs de three.js, licence MIT).	Modelled for the app from his ideal cathedral (Cathédrale article, fig. 18) and drawings of Notre-Dame de Paris, Senlis, Amiens and Reims. Rendered with three.js (© the three.js authors, MIT licence).
+EB Garamond, de Georg Duffner et Octavio Pardo (© The EB Garamond Project Authors), sous licence SIL Open Font License 1.1.	EB Garamond, by Georg Duffner and Octavio Pardo (© The EB Garamond Project Authors), under the SIL Open Font License 1.1.
+Pour les articles, au choix : Literata (© The Literata Project Authors) et Source Sans 3 (© Adobe), sous la même licence.	For articles, choose either Literata (© The Literata Project Authors) or Source Sans 3 (© Adobe), under the same licence.
+Arkitekturo est un logiciel libre, sous licence GNU GPL version 3 : chacun peut l’étudier, le modifier et le redistribuer sous la même licence.	Arkitekturo is free software under the GNU GPL version 3 licence: anyone can study, modify and redistribute it under the same licence.
+L’application ne collecte rien et n’a pas accès à Internet. Si vous autorisez la position, elle sert seulement, sur le téléphone, à proposer les lieux proches : elle n’est ni enregistrée ni envoyée.	The app collects no data and does not have Internet access. If you allow location access, it is used only on the phone to suggest nearby places: it is neither stored nor sent.
+Le Dictionnaire sur Wikisource	The Dictionary on Wikisource
+La licence CC BY-SA 4.0	CC BY-SA 4.0 licence
+Les dessins sur Wikimedia Commons	Drawings on Wikimedia Commons
+Wikidata	Wikidata
+Le code sur GitHub	Source code on GitHub
+La licence GNU GPL v3	GNU GPL v3 licence
+Comme le téléphone	As on the phone
+Clair	Light
+Sombre	Dark
+Sur papier	On paper
+Tels qu’ils ont été gravés et imprimés, sur un papier atténué.	As engraved and printed, on muted paper.
+D’après les caractères de Claude Garamond (XVIᵉ siècle) : celle par défaut.	Based on Claude Garamond's types (16th century): the default.
+Dessinée pour la lecture sur écran : plus grande, plus nette.	Designed for on-screen reading: larger and sharper.
+Sans empattements, sobre et moderne.	Sans serif, restrained and modern.
+À la craie	Chalk
+Traits clairs sur fond sombre : plus reposant la nuit, mais ombres et lumières sont inversées.	Light lines on a dark background: easier at night, but shadows and highlights are reversed.
+Chercher dans l’article	Search within the article
+Tome %s	Volume %s
+Articles cités	Cited articles
+Note %d. 	Note %d. 
+gravé par %s	engraved by %s
+Fermer la recherche	Close search
+Précédent	Previous
+Suivant	Next
+Note %d	Note %d
+Note du traducteur	Translator's note
+Note du traducteur — ajoutée, absente de l’original	Translator's note — added, absent from the original
+Texte original	Original text
+Près de la fig. %s	Near fig. %s
+Début de l’article	Start of article
+Dessin à venir	Drawing coming soon
+Dans le texte	In the text
+Accueil	Home
+Où regarder	Where to look
+Articles	Articles
+Lieux	Places
+En 3D	3D
+Chercher une ville, une église…	Search for a town or church…
+Chercher dans les articles…	Search within the articles…
+Effacer	Clear
+Aller à la lettre %s	Go to letter %s
+ pour « %s » →	 for “%s” →
+Aucun article	No articles
+Aucun lieu	No places
+d’après Viollet-le-Duc	after Viollet-le-Duc
+Toucher le dessin	Touch the drawing
+L’église, partie par partie	The church, part by part
+Toucher un point du dessin pour voir cette partie de l’église.	Touch a point on the drawing to view this part of the church.
+Voir	View
+Et aussi	And also
+%d noms	%d names
+Toucher un point du dessin pour en voir le nom, puis lire ce qu’en dit Viollet-le-Duc.	Touch a point on the drawing to view its name, then read what Viollet-le-Duc says about it.
+Lire	Read
+Lire « %s »	Read “%s”
+Toucher un point du dessin pour voir cette partie de l’église et ce qu’il en dit.	Touch a point on the drawing to view this part of the church and what Viollet-le-Duc says about it.
+Le dessin	The drawing
+, en %s	, in %s
+Dessin entier	Whole drawing
+Fermer	Close
+Cette lettre n’est pas encore placée sur le dessin.	This letter is not yet placed on the drawing.
+Pincer pour agrandir ; toucher une lettre pour la retrouver dans le texte.	Pinch to enlarge; touch a letter to find it in the text.
+Pincer pour agrandir.	Pinch to enlarge.
+Autour de moi	Around me
+Sans l’accès à la position, chercher le lieu par son nom.	Without location access, find the place by name.
+Position introuvable pour le moment (localisation désactivée ?).	Location unavailable for now (is location disabled?)
+La position sert seulement à trier les lieux par distance ; elle ne quitte pas le téléphone.	Location is used only to sort places by distance; it does not leave the phone.
+Recherche de la position…	Finding location…
+Aussi écrit : 	Also written:
+Tout %s	All %s
+Lire les %d autres passages	Read the %d other passages
+Pour comprendre	For context
+Les articles qui en parlent le plus	The articles that discuss it most
+Aux alentours	Nearby
+Les lieux qu’il nomme, par distance	The places he names, by distance
+1 passage	1 passage
+%d passages	%d passages
+1 article	1 article
+%d articles	%d articles
+1 dessin	1 drawing
+%d dessins	%d drawings
+1 lieu	1 place
+%d lieux	%d places
+1 mention	1 mention
+%d mentions	%d mentions
+Note. 	Note.
+Autres articles	Other articles
+La vue en 3D n’a pas pu se charger (pas de connexion ?).	The 3D view could not load (no connection?)
+La vue en 3D n’a pas pu s’ouvrir sur cet appareil.	The 3D view could not open on this device.
+Faire glisser pour regarder autour, toucher le sol pour y aller, toucher un point bleu pour lire son nom.	Drag to look around, touch the ground to move there, touch a blue point to read its name.
+Faire glisser pour tourner, pincer pour zoomer, toucher un point bleu pour lire son nom.	Drag to rotate, pinch to zoom, touch a blue point to read its name.
+Couper	Cut
+Sortir	Exit
+Parties	Parts
+Recentrer	Recenter
+Entrer	Enter
+Noms	Names
+Chargement de la vue en 3D…	Loading 3D view…
+Cathédrale en trois dimensions	Cathedral in three dimensions
+Partie choisie	Selected part
+Entrée	Entrance
+Croisée	Crossing
+Demi-élévation de la façade et demi-coupe sur la nef	Half-elevation of the façade and half-section through the nave
+Abaque	Impost block
+Abat-sons	Sound baffles
+Abside	Apse
+Ange	Angel
+Anges	Angels
+Animal	Animal
+Aqueduc à claire-voie	Trellised aqueduct
+Arbalétrier	Rafter
+Arc de décharge	Relieving arch
+Arc ogive	Ogive arch
+Arc-boutant	Flying buttress
+Arc-boutant inférieur	Lower flying buttress
+Arc-doubleau	Transverse arch
+Arcade	Archway
+Arcades jumelles	Twin arcades
+Arcature	Blind arcade
+Arcature ajourée	Pierced blind arcade
+Arcature externe	External blind arcade
+Archivolte	Archivolt
+Arcs-boutants	Flying buttresses
+Arcs-boutants et contreforts	Flying buttresses and buttresses
+Ardoises	Slates
+Astragale	Astragal
+Autel	Altar
+Autels et mobilier	Altars and furnishings
+Bague	Ring
+Bahut	Low parapet
+Baie d’entrée	Entrance bay
+Balustrade	Balustrade
+Balustrades	Balustrades
+Bas-côté	Aisle
+Bas-côtés	Aisles
+Base	Base
+Berceau ogival	Ogive barrel vault
+Chapelle	Chapel
+Chapelles	Chapels
+Chapiteau	Capital
+Chapiteaux	Capitals
+Charpente	Timber frame
+Charpente et toiture	Timber frame and roof
+Chevet	East end
+Chéneau	Gutter
+Chœur	Choir
+Chœur et abside	Choir and apse
+Cimetière	Cemetery
+Clef	Keystone
+Clocher	Bell tower
+Clocher de la croisée	Crossing bell tower
+Clochers et flèches	Bell towers and spires
+Cloître	Cloister
+Cloître et bâtiments	Cloister and buildings
+Clôture du chœur	Choir enclosure
+Colonne	Column
+Colonne engagée	Engaged column
+Colonne monolithe	Monolithic column
+Colonnette	Shaft
+Colonnettes	Shafts
+Comble	Roof
+Comble du bas-côté	Aisle roof
+Contre-fort	Buttress
+Contrefort	Buttress
+Contreforts	Buttresses
+Corbeille	Drum
+Corniche	Cornice
+Courbe	Curved rafter
+Couronnement de la Vierge	Coronation of the Virgin
+Couverture	Roof covering
+Crochet	Crochet
+Crochets	Crochets
+Croix	Cross
+Crête	Crest
+Crêtes	Crests
+Dais	Canopy
+Dallage	Flooring
+Damnés	Damned souls
+David	David

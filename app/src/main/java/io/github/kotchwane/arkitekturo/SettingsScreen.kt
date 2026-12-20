@@ -124,12 +124,13 @@ internal fun NightChoice() {
     ).map { (chalk, label, detail) -> Option(tr(label), Appearance.chalk == chalk, tr(detail)) { Appearance.setChalk(context, chalk) } })
 }
 
-/** The language of the app's own words and of the articles: French or Esperanto (each named in its own language). */
+/** The language of the app's own words and, where available, of the articles. */
 @Composable
 internal fun LangChoice() {
     val context = LocalContext.current
     ChoiceGroup(tr("Langue"), listOf(
-        Option("Français", !Lang.eo) { Lang.setEo(context, false) },
+        Option("Français", !Lang.eo && !Lang.en) { Lang.setLanguage(context, "fr") },
+        Option("English", Lang.en) { Lang.setLanguage(context, "en") },
         Option("Esperanto", Lang.eo, tr("Les articles sont traduits en espéranto ; un appui long sur une phrase montre l’original.")) { Lang.setEo(context, true) },
     ))
 }
