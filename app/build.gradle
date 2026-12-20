@@ -3,7 +3,7 @@ apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
 android {
     namespace = "io.github.kotchwane.arkitekturo"
-    compileSdk = 37
+    compileSdk = 36
 
     /* The database and the drawings are stored as they are: the drawings
      * are WebP (already compressed), and the database is copied out of the
