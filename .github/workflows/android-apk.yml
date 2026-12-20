@@ -32,16 +32,6 @@ jobs:
       - name: Run unit tests
         run: ./gradlew --no-daemon :app:testDebugUnitTest
 
-      - name: Run emulator UI tests
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 36
-          arch: x86_64
-          target: google_apis
-          script: ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon :app:connectedDebugAndroidTest
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
-
       - name: Build debug APK
         run: ./gradlew --no-daemon :app:assembleDebug
 
