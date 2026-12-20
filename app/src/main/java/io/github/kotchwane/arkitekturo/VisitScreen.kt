@@ -109,6 +109,17 @@ private fun romanValue(s: String): Int {
 
 private const val PASSAGES_SHOWN = 3
 
+/**
+ * The town's one main building, whose summary shows on the town's page: the building with a summary that has at least
+ * 40 % of the town's mentions and drawings, and three times as many as any other building (Pierrefonds: the château,
+ * Vézelay: the Madeleine; not Paris, Rouen or Troyes). [buildings]: id, mentions and drawings, has a summary.
+ */
+internal fun mainBuilding(total: Int, buildings: List<Triple<Int, Int, Boolean>>): Int? {
+    val top = buildings.maxByOrNull { it.second } ?: return null
+    if (!top.third || total <= 0 || top.second < 0.4 * total) return null
+    return top.first.takeIf { buildings.none { it !== top && it.second * 3 > top.second } }
+}
+
 /** A place, or one of its buildings, as a visitor reads it: his drawings first, part by part of the church,
  *  each with his sentence that calls it; then his passages; then the articles to read and the places nearby. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -163,7 +174,11 @@ fun PlaceScreen(
                 }
             }
             n++
-            val notice = b?.let { place.notices[it.id] }
+            // the whole town: the summary of its one main building, when it has one (Pierrefonds: its château)
+            val main = if (b == null) mainBuilding(place.entry.mentions + place.entry.figures,
+                place.buildings.map { Triple(it.id, it.mentions + it.figures, it.id in place.notices) })
+                ?.let { id -> place.buildings.first { it.id == id } } else null
+            val notice = (b ?: main)?.let { place.notices[it.id] }
             // the drawing chosen for the building, above its summary (and not again in its part)
             val hero = notice?.figure?.let { id -> place.figures.firstOrNull { it.figure.id == id && it.building == building } }
             if (hero != null) {
@@ -171,7 +186,7 @@ fun PlaceScreen(
                 n++
             }
             if (notice != null) {
-                item(key = "notice") { NoticeCard(notice) }
+                item(key = "notice") { NoticeCard(notice, heading = main?.name, onHeading = { building = main?.id }) }
                 n++
             }
             if (place.buildings.isNotEmpty()) {
@@ -269,7 +284,7 @@ fun PlaceScreen(
 
 /** The building in a few lines, before what he says of it. */
 @Composable
-private fun NoticeCard(notice: Notice) {
+private fun NoticeCard(notice: Notice, heading: String? = null, onHeading: () -> Unit = {}) {
     val colors = MaterialTheme.colorScheme
     val uri = LocalUriHandler.current
     Column(
@@ -277,6 +292,11 @@ private fun NoticeCard(notice: Notice) {
             .background(colors.surfaceVariant).border(1.dp, colors.outlineVariant, RoundedCornerShape(8.dp)).padding(16.dp),
     ) {
         Text(tr("En bref").uppercase(), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+        // on the town's page: which building it is about; a tap shows that building
+        if (heading != null) Text(
+            "$heading ›", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = colors.primary,
+            modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(4.dp)).clickable(onClick = onHeading).padding(vertical = 4.dp),
+        )
         for (para in notice.text.split("\n")) Text(
             buildAnnotatedString { appendWithCenturies(para) }, fontFamily = Garamond, fontSize = 18.sp, lineHeight = 24.sp,
             modifier = Modifier.padding(top = 8.dp),

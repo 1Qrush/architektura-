@@ -449,7 +449,8 @@ def add_places(db, pl, arts, ids, fig_ids):
     rows = []
     for m in pl["mentions"]:
         sp = spans[(m["article"], m["where"], m["index"])]
-        snip, hs, he = mt.snippet(sp, m["start"], m["end"])
+        st = m.get("from", m["start"])  # from the building's name when there is one ("Saint-Eustache de Paris")
+        snip, hs, he = mt.snippet(sp, st, m["end"])
         kind, ctx, cat, cnum, cnote = 0, None, None, None, None
         if m["where"] == "n":
             if mt.is_book(snip): kind = 1
@@ -461,12 +462,13 @@ def add_places(db, pl, arts, ids, fig_ids):
         elif (m["article"], m["index"]) in labels:
             cat = mt.catalogue_cat(labels[(m["article"], m["index"])])
             snip, hs, he, cnum = mt.catalogue_item(sp, m["start"], m["end"])
+            st = m["start"]  # the catalogue's line shows the town
             if cnum and cnum <= len(arts[m["article"]]["notes"]):
                 cnote = "".join(s.get("x", "") for s in arts[m["article"]]["notes"][cnum - 1]).strip()
             else: cnum = None
         b = bid.get(m["building"]) if m["building"] is not None else None
         rows.append((pid[m["place"]], b, ids[arts[m["article"]]["id"]], 0 if m["where"] == "b" else 1, m["index"],
-                     m["start"], m["end"], snip, hs, he, kind, ctx, cat, cnum, cnote))
+                     st, m["end"], snip, hs, he, kind, ctx, cat, cnum, cnote))
         if kind: continue
         nm_p[pid[m["place"]]] = nm_p.get(pid[m["place"]], 0) + 1
         if b: nm_b[b] = nm_b.get(b, 0) + 1

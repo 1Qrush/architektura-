@@ -394,11 +394,15 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
             if kind: last_kind = kind
             last_end = m.end()
             figs = [x for x in fig_after_re.match(t[m.end():m.end() + 25]).groups() if x] if fig_after_re.match(t[m.end():m.end() + 25]) else []
-            found.append((m.start(), m.end(), pid, bid, figs))
+            # where the building's name starts ("Saint-Eustache de Paris", "cathédrale de Reims"): the highlight
+            frm = max(0, m.start() - 90) + b.start() if b and bid is not None else None
+            found.append((m.start(), m.end(), pid, bid, figs, frm))
         for f in found:
             s, e, pid, bid = f[:4]
-            mentions.append({"article": aid, "where": where, "index": idx, "start": s, "end": e, "place": pid,
-                             "building": bid, "figs": f[4] if len(f) > 4 else []})
+            mt = {"article": aid, "where": where, "index": idx, "start": s, "end": e, "place": pid,
+                  "building": bid, "figs": f[4] if len(f) > 4 else []}
+            if len(f) > 5 and f[5] is not None: mt["from"] = f[5]
+            mentions.append(mt)
 
     # ---- churches named without their town -------------------------------------------------------
     # "à Saint-Urbain", "à Saint-Front": when he names that church with its town elsewhere, and only one
@@ -426,7 +430,12 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
         ded_re = re.compile(r"(?<![\w-])(" + "|".join(re.escape(d) for d in sorted(unique, key=len, reverse=True)) + r")(?![^\W\d_]|-)")
         spans = collections.defaultdict(list)
         for m in mentions: spans[(m["article"], m["where"], m["index"])].append((m["start"], m["end"]))
-        added = skipped_bare = 0
+        added = skipped_bare = skipped_other = 0
+        # "l’autel Saint-Eustache", "les autels de Saint-Firmin, de la Vierge, de Saint-Eustache" (but "le maître-autel de
+        # Saint-Urbain" is the church's), "les quartiers de Saint-Honoré et de Saint-Eustache"
+        nxt = r"(?:[^.;:()]{0,50}?(?:,\s*|\s+et\s+)(?:et\s+)?(?:de\s+|d’))?\s*$"
+        not_church_before = re.compile(r"(?:\bautels?\s+|\bautels\s+(?:de|d’)|\b(?:reliques?|châsses?|quartiers?|rues?|faubourgs?"
+                                       r"|paroisses?)\s+(?:de\s+la|de\s+l’|du|des|de|d’)?)" + nxt)
         before_person = re.compile(r"(?:\b(?:" + "|".join(sorted(FIRST_NAMES)) + r")\s+de\s+|\bpar\s+(?:le\s+même\s+)?)$")
         for aid, where, idx, t in texts:
             taken = spans[(aid, where, idx)]
@@ -437,11 +446,15 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
                 # a person: "Jean de Saint-Romain", "sculpté par Saint-Romain", "par le même Saint-Romain"
                 if before_person.search(t, 0, m.start()):
                     skipped_bare += 1; continue
+                # not the church: an altar or relics of that saint, a district or street named after it ("l’autel
+                # Saint-Eustache" of Saint-Denis, "les quartiers de Saint-Honoré et de Saint-Eustache")
+                if not_church_before.search(t, max(0, m.start() - 80), m.start()):
+                    skipped_other += 1; continue
                 b = buildings[unique[m.group(1)]]
                 mentions.append({"article": aid, "where": where, "index": idx, "start": m.start(), "end": m.end(),
                                  "place": b["place"], "building": b["id"], "figs": []})
                 added += 1
-        print(f"{added} mentions of churches named without their town ({skipped_bare} persons left out)")
+        print(f"{added} mentions of churches named without their town ({skipped_bare} persons, {skipped_other} altars, districts or streets left out)")
     print("skipped:", dict(skipped), "e.g.", "; ".join(sorted(set(skipped_ex))))
 
     # Coordinates for the places that came from the aliases or the text, looked up by name.
@@ -539,6 +552,9 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
             olds[0]["merged_into"] = into[0]["id"]
         else:
             olds[0]["name"] = new
+            # the kind goes with the new name: "Cathédrale Saint-Denis" renamed "Église abbatiale" is a church
+            w = new.split()[0].lower()
+            if w in KINDS: olds[0]["kind"] = KINDS[w]
 
     # ---- drawings ------------------------------------------------------------------------------
     figures = []
